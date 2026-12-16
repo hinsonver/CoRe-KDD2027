@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "sources": {
+    "aligned.tex": {
+      "caption": "Identity-column repair F1 under aligned and whole-table information. Aligned uses the same chunks,\n  20 labeled tuples and error positions; Baran is the mean of three runs. Whole-table Baran\n  uses perfect detection. TabClean uses DeepSeek-V4-Pro with development rows excluded.",
+      "body_sha256": "265e6385a5f5da62cfb8028d8b89de01a727afc6906ebef2e1d38f1f2c9ec394"
+    },
+    "beers.tex": {
+      "caption": "Beers identity-column repair F1, O$-$S contrasts and repaired cities (O/F/W/S, of 127). $^\\dagger$: Holm-corrected $p<0.05$ across eight O$-$S contrasts using entity/reply weights. F is descriptive; its brewery and alcohol-content distributions differ from O.",
+      "body_sha256": "054b260cd944322cf04e61265a2c946807db859e63359dcaacec6a8b8a40093c",
+      "input_body_sha256": "36529feadbedc4b166580ee7823f05b4e68441552e92cf0ce8c0e2ec609c8c5e"
+    },
+    "checks.tex": {
+      "caption": "Acceptance checks, run on every controlled table before any model sees it: 506 checks over 21 tables.",
+      "body_sha256": "0a511fce4750a86ad45a9c0cedaf7b7571ea4946babb42c32e12c0c9be7006db"
+    },
+    "conflictcounts.tex": {
+      "caption": "Director rewrite counts among known films ($n/N$). Exact-name targets count edits\n  matching a real-world director credit. Surrogate controls count any Director change;\n  none matches the paired film's real credit.",
+      "body_sha256": "fa083428d21eb4f7b80d127a22cc95e3444ee724ccd76567b6c7c484e85520e0"
+    },
+    "construction.tex": {
+      "caption": "Controlled-table sources and scale. Parentheses give error counts in identity columns;\n  values renamed are distinct one-to-one replacements. Seeds cover F, W and S.",
+      "body_sha256": "9f3167bb938f6f3c87470ce8e94fd9b6bd715597bd813fd11df0b1f6844afbdd"
+    },
+    "counts.tex": {
+      "caption": "Repaired cells and chunk wins:losses, excluding ties. Hospital compares W/S on 219 identity errors; Movies compares O/W on 379. Hospital chunk counts are descriptive; Movies sign tests use Holm correction over eight models.",
+      "body_sha256": "6a7860d420d7ff9ed7b06a2a362ab8ec09145da252309b562ed6246a0b7f93a8",
+      "input_body_sha256": "755331f0f04396c879d3a80233e42adabdd09465f8f36234b2a40974905c344e"
+    },
+    "decoding.tex": {
+      "caption": "Hospital S repairs by recovery category. Unique and Ambig. use the 24-syllable inventory;\n  Generic covers English terms, and Digits covers numeric tokens. Headers give cell counts, covering\n  217 of 219 errors, with two address-spacing errors excluded from these counts.",
+      "body_sha256": "c2bd642bc2d2fa013114367cc85eb5ead0effb1e47cf2391fd8cd9ccbe8318ad"
+    },
+    "decomposition.tex": {
+      "caption": "Identity-column repair F1 at seed 0. F$-$W uses nonpaired fresh records; O/W/S contrasts are paired. $^\\dagger$: Holm-corrected $p<0.05$ over 40 contrasts, using 50,000 entity/reply bootstrap reweightings (Section~\\ref{sec:setup}).",
+      "body_sha256": "24032b2e3a0a85f53013cc55a718556be22458b00b2160d8b621a31fcf1f843e",
+      "input_body_sha256": "cc5e4aa776bfec3da37514aea7d8d84dadbed3f192683ef4ac9bada54ace8168"
+    },
+    "detection.tex": {
+      "caption": "Detection and repair diverge on surrogate identity columns. Entries give detection F1 /\n  repair F1; detection counts corrupted cells found regardless of the value proposed for that cell.",
+      "body_sha256": "06075949740251928ec0db7dd535ebf99b3e0d4ce48de3f38243e46deca732f7"
+    },
+    "example.tex": {
+      "caption": "Hospital identity fields across conditions, with the corrupted city in bold.\n  O/W/S share a row and error position. $^*$F draws a newer registry row with updated quality\n  measures, rather than a row-paired replacement of O.",
+      "body_sha256": "dddef08a8371b5e1a557afe3203dacfbd3496785a675d53863e0b5a76c429484"
+    },
+    "moviescols.tex": {
+      "caption": "DeepSeek-V4-Pro Movies repairs by column (repaired / errors). Identity columns\n  are listed first; each condition uses its own error counts.",
+      "body_sha256": "ebbcc7fd080199fb6c40ea6f9a63dd8f1690533dde66d0bcb6c3a50379904b7e"
+    },
+    "movieserrors.tex": {
+      "caption": "Movies' 1,965 errors and their transfer mechanisms. Source-style errors occupy\n  190 rows, with formatting rules also applied table-wide. Copied errors transfer cell recipes;\n  drawn errors follow measured rates. Slugs are the film identifiers used in Rotten Tomatoes URLs.",
+      "body_sha256": "88c507a5a4541335b3a2a629958d8da627fe4037965f12f0a41e8d982c16ab9c"
+    },
+    "near.tex": {
+      "caption": "Director rewrite rates among known films and city rewrite rates among known Hospital/Beers entities, with one row per target. Brackets give 95\\% reply-cluster percentile intervals. All-or-none outcomes show rewritten/known counts instead of intervals.",
+      "body_sha256": "911aef81585a538d7f50ea1d30fff6bf4829fadea2627de5ca99b7c73fc14921",
+      "input_body_sha256": "d351f9927244b2f5e589b1f39860ade8c045be1d1584342fd8133cbf03735c78"
+    },
+    "p1.tex": {
+      "caption": "Highest hard-cell continuation accuracy over datasets for each context.\n  Columns distinguish clean/dirty context, dataset naming and error-row selection.\n  Leakage counts clean reference values written from dirty context.",
+      "body_sha256": "99eff812feda5c053cc26933363448162bccc850fa7544dea6f41d0615208493"
+    },
+    "publicverification.tex": {
+      "caption": "Offline calculations for the three analyses. Movies uses numerical witnesses\n  for cleaning and conflict results, and saved counts for the continuation probe. The README\n  lists commands, input files and generated results.",
+      "body_sha256": "37be68c50e89d74b9d18ef65ead654da99c4e25fb23b9a2483ec778439837565"
+    },
+    "rayyan.tex": {
+      "caption": "Rayyan's stratified field checks. $N_h$: error population; $n_h$: sampled;\n  $m_h$: title-matched; $b_h$: failed reference checks; $d_h$: passed dirty checks.\n  A dash denotes an unassessed dirty-side check.",
+      "body_sha256": "26506f5003eaf5bd296f9e9caaa4dc9fea751a612e8bafa05b2a1933ab51fd22"
+    },
+    "seeds.tex": {
+      "caption": "Identity-column contrast ranges over three construction seeds; seed 0 is in\n  Table~\\ref{tab:main}. Fresh clean records are fixed while errors are redrawn.",
+      "body_sha256": "6718c4f5e32540ccd14922a3112bafbd939a720e8a3b80c52fbbd2350bfea128"
+    }
+  }
+}

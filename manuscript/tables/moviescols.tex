@@ -1,0 +1,22 @@
+\begin{table}[t]
+  \caption{DeepSeek-V4-Pro on Movies (correct repairs / erroneous cells). Identity columns appear first. We omit columns with no errors, including Actors.}
+  \label{tab:moviescols}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+    \toprule
+    Column & O & F & W & S \\
+    \midrule
+    identifier & 78 / 190 & 75 / 190 & 0 / 190 & 0 / 190 \\
+    title & 0 / 17 & 4 / 17 & 1 / 17 & 0 / 17 \\
+    director & 18 / 43 & 27 / 39 & 7 / 43 & 2 / 43 \\
+    writers & 1 / 129 & 27 / 125 & 3 / 129 & 1 / 129 \\
+    \midrule
+    year & 173 / 190 & 183 / 190 & 35 / 190 & 25 / 190 \\
+    duration & 90 / 187 & 101 / 187 & 42 / 187 & 41 / 187 \\
+    genre & 44 / 180 & 70 / 167 & 3 / 180 & 1 / 180 \\
+    rating & 30 / 261 & 73 / 280 & 9 / 261 & 9 / 261 \\
+    rating count & 2 / 768 & 26 / 1000 & 24 / 768 & 90 / 768 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}

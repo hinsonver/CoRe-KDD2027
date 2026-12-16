@@ -1,0 +1,15 @@
+{
+  "rows": "same", "columns": "same", "vary": ["facility"],
+  "left": {
+    "condition": "original", "kind": "original", "cohort": "four clinics",
+    "cleaner": "demo", "information": "whole table, no labels",
+    "key": "row_id", "identity": ["facility"],
+    "dirty": "dirty.csv", "reference": "reference.csv", "edits": "edits.json"
+  },
+  "right": {
+    "condition": "word", "kind": "surrogate", "cohort": "four clinics",
+    "cleaner": "demo", "information": "whole table, no labels",
+    "key": "row_id", "identity": ["facility"],
+    "dirty": "word-dirty.csv", "reference": "word-reference.csv", "repaired": "word-repaired.csv"
+  }
+}

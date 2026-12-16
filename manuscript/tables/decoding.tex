@@ -1,0 +1,20 @@
+\begin{table}[t]
+  \caption{Hospital S repairs by recovery category. Unique and ambiguous restorations are defined using the 24-syllable vocabulary;
+  Generic and Digits refer to English terms and numeric tokens, respectively.
+  Column headings give cell counts for 217 of the 219 errors. We exclude
+  two spacing errors in addresses.}
+  \label{tab:decoding}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Model & Unique (95) & Ambig. (11) & Generic (14) & Digits (97) \\
+    \midrule
+    DeepSeek-V4-Pro & 8 & 0 & 13 & 5 \\
+    Qwen3.8-Max & 12 & 0 & 12 & 11 \\
+    GLM-5.3 & 10 & 0 & 12 & 8 \\
+    GPT-6.1-Sol & 74 & 4 & 14 & 6 \\
+    Open models & 0--1 & 0 & 0--3 & 0--6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table*}[t]
+  \caption{Movies' 1,965 errors and their transfer mechanisms. Source-style errors occupy
+  190 rows, with formatting rules also applied table-wide. We copy edits from corresponding cells or
+  sample them at the observed rates. Slugs are the film identifiers used in Rotten Tomatoes URLs.}
+  \label{tab:movieserrors}
+  \small
+  \begin{tabular}{@{}lr p{6.4cm} p{3.75cm} p{3.75cm}@{}}
+    \toprule
+    Column & Errors & Original (O) & Fresh table (F) & Paired variants (W and S) \\
+    \midrule
+    identifier & 190 & Rotten Tomatoes slug (135 plain, 28 numbered, 27 with the year) & slug of the fresh title, forms at the observed rates & slug of the dirty fictitious title, same form \\
+    year & 190 & three consecutive years; the middle year matches the reference in 167 of 190 cases & three years centered on the new film's release year & same three years as in O \\
+    title & 17 & 12 edit patterns, each using one or two of 11 operations (e.g., replacing \emph{and} with \&) & same pattern on a fresh title & same pattern on a fictitious title \\
+    director & 43 & 115 names added, 1 dropped, 17 respelled & copied name by name & copied name by name \\
+    writers & 129 & 123 names added, 51 dropped, 20 respelled; 5 cells emptied & copied name by name & copied name by name \\
+    duration & 187 & hours and minutes (105), hours only (2), or empty (80) & sampled at the rates in O & same value as in O \\
+    rating & 261 & score pair (165) or empty (22); ``.0'' added (74) & sampled at the rates in O & same value as in O \\
+    rating count & 768 & thousands separators on every count $\geq$ 1,000 & the same rule & same value as in O \\
+    genre & 180 & Rotten Tomatoes genre vocabulary & copied slot by slot & same value as in O \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

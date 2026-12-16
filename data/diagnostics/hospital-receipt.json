@@ -1,0 +1,227 @@
+{
+  "chunk_groups_checked": 450,
+  "conditions": {
+    "O": {
+      "archive_condition": "hospital",
+      "direct": {
+        "all": {
+          "detect_f1": 0.9880952380952381,
+          "detected": 498,
+          "errors": 509,
+          "mis_edits": 1,
+          "predicted": 499,
+          "repair_f1": 0.9206349206349206,
+          "repaired": 464
+        },
+        "excluded_rows": 0,
+        "identity": {
+          "detect_f1": 0.9977116704805492,
+          "detected": 218,
+          "errors": 219,
+          "mis_edits": 0,
+          "predicted": 218,
+          "repair_f1": 0.8787185354691075,
+          "repaired": 192
+        },
+        "other": {
+          "detect_f1": 0.9807355516637478,
+          "detected": 280,
+          "errors": 290,
+          "mis_edits": 1,
+          "predicted": 281,
+          "repair_f1": 0.9527145359019265,
+          "repaired": 272
+        },
+        "scored_rows": 1000
+      },
+      "program": {
+        "all": {
+          "detect_f1": 0.9398496240601504,
+          "detected": 375,
+          "errors": 423,
+          "mis_edits": 0,
+          "predicted": 375,
+          "repair_f1": 0.9398496240601504,
+          "repaired": 375
+        },
+        "excluded_rows": 150,
+        "identity": {
+          "detect_f1": 1.0,
+          "detected": 176,
+          "errors": 176,
+          "mis_edits": 0,
+          "predicted": 176,
+          "repair_f1": 1.0,
+          "repaired": 176
+        },
+        "other": {
+          "detect_f1": 0.8923766816143498,
+          "detected": 199,
+          "errors": 247,
+          "mis_edits": 0,
+          "predicted": 199,
+          "repair_f1": 0.8923766816143498,
+          "repaired": 199
+        },
+        "scored_rows": 850
+      }
+    },
+    "S": {
+      "archive_condition": "hospital_surrogate",
+      "direct": {
+        "all": {
+          "detect_f1": 0.8876889848812095,
+          "detected": 411,
+          "errors": 509,
+          "mis_edits": 6,
+          "predicted": 417,
+          "repair_f1": 0.6436285097192225,
+          "repaired": 298
+        },
+        "excluded_rows": 0,
+        "identity": {
+          "detect_f1": 0.7350427350427351,
+          "detected": 129,
+          "errors": 219,
+          "mis_edits": 3,
+          "predicted": 132,
+          "repair_f1": 0.15954415954415954,
+          "repaired": 28
+        },
+        "other": {
+          "detect_f1": 0.9808695652173913,
+          "detected": 282,
+          "errors": 290,
+          "mis_edits": 3,
+          "predicted": 285,
+          "repair_f1": 0.9391304347826087,
+          "repaired": 270
+        },
+        "scored_rows": 1000
+      },
+      "program": {
+        "all": {
+          "detect_f1": 0.9542645241038319,
+          "detected": 386,
+          "errors": 423,
+          "mis_edits": 0,
+          "predicted": 386,
+          "repair_f1": 0.9542645241038319,
+          "repaired": 386
+        },
+        "excluded_rows": 150,
+        "identity": {
+          "detect_f1": 0.9942857142857143,
+          "detected": 174,
+          "errors": 176,
+          "mis_edits": 0,
+          "predicted": 174,
+          "repair_f1": 0.9942857142857143,
+          "repaired": 174
+        },
+        "other": {
+          "detect_f1": 0.9237472766884531,
+          "detected": 212,
+          "errors": 247,
+          "mis_edits": 0,
+          "predicted": 212,
+          "repair_f1": 0.9237472766884531,
+          "repaired": 212
+        },
+        "scored_rows": 850
+      }
+    },
+    "W": {
+      "archive_condition": "hospital_surrogatewords",
+      "direct": {
+        "all": {
+          "detect_f1": 0.9628140703517588,
+          "detected": 479,
+          "errors": 509,
+          "mis_edits": 7,
+          "predicted": 486,
+          "repair_f1": 0.7517587939698492,
+          "repaired": 374
+        },
+        "excluded_rows": 0,
+        "identity": {
+          "detect_f1": 0.9496402877697842,
+          "detected": 198,
+          "errors": 219,
+          "mis_edits": 0,
+          "predicted": 198,
+          "repair_f1": 0.4988009592326139,
+          "repaired": 104
+        },
+        "other": {
+          "detect_f1": 0.972318339100346,
+          "detected": 281,
+          "errors": 290,
+          "mis_edits": 7,
+          "predicted": 288,
+          "repair_f1": 0.9342560553633218,
+          "repaired": 270
+        },
+        "scored_rows": 1000
+      },
+      "program": {
+        "all": {
+          "detect_f1": 0.9490683229813665,
+          "detected": 382,
+          "errors": 423,
+          "mis_edits": 0,
+          "predicted": 382,
+          "repair_f1": 0.9167701863354037,
+          "repaired": 369
+        },
+        "excluded_rows": 150,
+        "identity": {
+          "detect_f1": 0.9767441860465116,
+          "detected": 168,
+          "errors": 176,
+          "mis_edits": 0,
+          "predicted": 168,
+          "repair_f1": 0.9593023255813954,
+          "repaired": 165
+        },
+        "other": {
+          "detect_f1": 0.928416485900217,
+          "detected": 214,
+          "errors": 247,
+          "mis_edits": 0,
+          "predicted": 214,
+          "repair_f1": 0.8850325379609545,
+          "repaired": 204
+        },
+        "scored_rows": 850
+      }
+    }
+  },
+  "manifest_sha256": "7cdf17d192e741630ed7cddb396f603e804f7336b3e5e29766a146ad4a3c9f59",
+  "paired_rows_and_chunks": true,
+  "verified_files": {
+    "artifacts/raw_outputs/e4/inputs/hospital/clean.csv": "ea3ee44998455c0b491750c348509de176c758a3bbf58e4530c0a136bb248b4b",
+    "artifacts/raw_outputs/e4/inputs/hospital/dirty.csv": "52de7903e564cf0969d47223758b8752e1811b86a90f2158cbd341dd3be2189b",
+    "artifacts/raw_outputs/e4/inputs/hospital_surrogate/clean.csv": "07477a84f64339c033c95fa5cb761c3d9975b885ffde5b12fc7b4cbb8d2dca74",
+    "artifacts/raw_outputs/e4/inputs/hospital_surrogate/dirty.csv": "a4c13210159e88dde884cbdd94930c4ffb16d5ca905eec54f4b233832439c5fc",
+    "artifacts/raw_outputs/e4/inputs/hospital_surrogatewords/clean.csv": "578fe95a7a86ae48e404fa60d02d809e7f48cb8f03471dbba6d528dd54064214",
+    "artifacts/raw_outputs/e4/inputs/hospital_surrogatewords/dirty.csv": "db67e90007b1b05e6a56b55652090f60e274f6e9b9954fdc9208f05650482757",
+    "artifacts/raw_outputs/e4/summary.json": "bed6ebd4c2e0be0dbaef10ad65abd26f8cca5b46dacef72d23d7e797c4fc9a0f",
+    "artifacts/raw_outputs/e4/tabclean/hospital/dev_dirty.csv": "766480000ddf5053cf0cbd35e5b80ad39aa03cba02f217c20c4666ec335a338a",
+    "artifacts/raw_outputs/e4/tabclean/hospital/final_cleaned.csv": "6f1e9c24de72a99a0ae45de98ada733ee9da3bd0cb9c6e7151eb702abea679cd",
+    "artifacts/raw_outputs/e4/tabclean/hospital_surrogate/dev_dirty.csv": "06450579b0d67bd194d01426eeb70446464567bde6d913607cf6173d021f7185",
+    "artifacts/raw_outputs/e4/tabclean/hospital_surrogate/final_cleaned.csv": "8ce816852cc1d489050550b734861cfda9b2681ae4a95da1ff3d6b179846bb31",
+    "artifacts/raw_outputs/e4/tabclean/hospital_surrogatewords/dev_dirty.csv": "135b9557f7d4a8809ac2748d4bcac279181fd82ed888d3a94505cdaa6c4e0006",
+    "artifacts/raw_outputs/e4/tabclean/hospital_surrogatewords/final_cleaned.csv": "13224e4ca3a2e0a327259052a5f366ecc240c02b89b8bf5b7050bcf2746e3d7a",
+    "artifacts/raw_outputs/p2/custom_deepseek_deepseek-v4-pro__hospital__k20__spread.json": "2fc11b42a2c593be43f7151d939833cb13c107c380fa2992b168e92555d50af2",
+    "artifacts/raw_outputs/p2/custom_deepseek_deepseek-v4-pro__hospital_surrogate__k20__spread.json": "060420b18e597672c436f176a0a288daa3951f337fbbeb5b789652b1466c4b4b",
+    "artifacts/raw_outputs/p2/custom_deepseek_deepseek-v4-pro__hospital_surrogatewords__k20__spread.json": "badec9e8b10f7db7955b10f7cfa5a46ccc1346bbc63bcfecc547efbd551a73ae",
+    "code/src/probe_clean.py": "0480548df57cf4bdcfb73ae058a467e8bd8287b154187c3217aa1d25370ca4e1",
+    "data/final/hospital/clean.csv": "ea3ee44998455c0b491750c348509de176c758a3bbf58e4530c0a136bb248b4b",
+    "data/final/hospital/dirty.csv": "dbc5575b915fe8b5e0ac6dc6172f38ba91e611fdb76d09a8f4a81cb7ea9925ac",
+    "data/final/hospital_surrogate/clean.csv": "07477a84f64339c033c95fa5cb761c3d9975b885ffde5b12fc7b4cbb8d2dca74",
+    "data/final/hospital_surrogate/dirty.csv": "a4c13210159e88dde884cbdd94930c4ffb16d5ca905eec54f4b233832439c5fc",
+    "data/final/hospital_surrogatewords/clean.csv": "578fe95a7a86ae48e404fa60d02d809e7f48cb8f03471dbba6d528dd54064214",
+    "data/final/hospital_surrogatewords/dirty.csv": "db67e90007b1b05e6a56b55652090f60e274f6e9b9954fdc9208f05650482757"
+  }
+}
