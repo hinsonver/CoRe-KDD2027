@@ -1,0 +1,53 @@
+{
+  "rows": "same",
+  "columns": "same",
+  "vary": [
+    "ProviderNumber",
+    "HospitalName",
+    "Address1",
+    "City",
+    "ZipCode",
+    "CountyName",
+    "PhoneNumber"
+  ],
+  "left": {
+    "condition": "O",
+    "kind": "original",
+    "cohort": "Hospital seed 0, all 1000 rows",
+    "cleaner": "Unchanged input",
+    "information": "whole table, no labels",
+    "key": "index",
+    "identity": [
+      "ProviderNumber",
+      "HospitalName",
+      "Address1",
+      "City",
+      "ZipCode",
+      "CountyName",
+      "PhoneNumber"
+    ],
+    "dirty": "../../artifacts/raw_outputs/e4/inputs/hospital/dirty.csv",
+    "reference": "../../artifacts/raw_outputs/e4/inputs/hospital/clean.csv",
+    "repaired": "../../artifacts/raw_outputs/e4/inputs/hospital/dirty.csv"
+  },
+  "right": {
+    "condition": "W",
+    "kind": "surrogate",
+    "cohort": "Hospital seed 0, all 1000 rows",
+    "cleaner": "Unchanged input",
+    "information": "whole table, no labels",
+    "key": "index",
+    "identity": [
+      "ProviderNumber",
+      "HospitalName",
+      "Address1",
+      "City",
+      "ZipCode",
+      "CountyName",
+      "PhoneNumber"
+    ],
+    "dirty": "../../artifacts/raw_outputs/e4/inputs/hospital_surrogatewords/dirty.csv",
+    "reference": "../../artifacts/raw_outputs/e4/inputs/hospital_surrogatewords/clean.csv",
+    "repaired": "../../artifacts/raw_outputs/e4/inputs/hospital_surrogatewords/dirty.csv"
+  }
+}

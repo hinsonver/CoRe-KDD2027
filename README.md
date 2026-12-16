@@ -20,6 +20,25 @@ The first example repairs one of three errors on each side, but **not the same e
 
 Adapt [pair.json](cleaner-intake/example/pair.json). For each side supply the dirty and reference CSVs, a stable record key, and either a JSON edit list or a repaired CSV. Declare the varying columns, exclusions, row correspondence and information available to the cleaner. Use [score.py](cleaner-intake/score.py) for a single table. Only pair corresponding records under the same evaluation conditions. Fresh records (F) have no cellwise alignment with the original (O).
 
+### Score a cleaner on Hospital
+
+Start with [the Hospital configuration](examples/hospital/pair.json) in a full checkout. It pairs the same 1,000 records in the [original table (O)](artifacts/raw_outputs/e4/inputs/hospital/) and the [word-based variant (W)](artifacts/raw_outputs/e4/inputs/hospital_surrogatewords/). These copies use the same headers for dirty and reference values. In the source files under `data/final/hospital/`, for example, the dirty table calls a field `provider_number` and the reference calls it `ProviderNumber`.
+
+```sh
+mkdir -p build
+python3 -B cleaner-intake/pair.py examples/hospital/pair.json --report build/hospital-check.json
+```
+
+The example passes both dirty tables through unchanged. The report should show 509 errors left untouched on both sides (`all.errors_by_transition.UU`) and 18,491 valid cells preserved (`all.valid_by_transition.KK`). This checks the alignment. [Table 8 and Fig. 7](#re-score-the-saved-hospital-outputs) use a different population for TabClean: 423 errors after excluding the 150 development rows.
+
+To evaluate your own cleaner, give it each `dirty.csv` separately. Keep `index` and the column names in both outputs. Reserve `clean.csv` for scoring.
+
+1. Copy `pair.json` to `my-pair.json` in the same directory. Set `left.repaired` to the output for O and `right.repaired` to the output for W. Paths are relative to the JSON file. For edit lists, replace each `repaired` field with `edits` and supply the corresponding JSON path.
+2. Set `cleaner` and `information` on both sides to the method and inputs you used. Keep the seven identity columns and their allowed changes as specified. If you held out rows, supply the same excluded keys on both sides and describe the cohort.
+3. Run `python3 -B cleaner-intake/pair.py examples/hospital/my-pair.json --report build/hospital-result.json`. Use a new output name for each run. Inspect `all.lost`, `all.gained` and `fields` for changes by column.
+
+For the corresponding Beers comparison, start with [beers_orig](artifacts/raw_outputs/e4/inputs/beers_orig/) (1,000 rows, key `id`) and [beers_surrogatewords](artifacts/raw_outputs/e4/inputs/beers_surrogatewords/). The 2,410-row source table in `data/final/beers/` is not the evaluation sample.
+
 ## Reproduce the paper
 
 | KDD display | Evidence and entry point |
@@ -30,7 +49,16 @@ Adapt [pair.json](cleaner-intake/example/pair.json). For each side supply the di
 | Figs. 8–10, Tables 17–19 | [Paper figures](manuscript/figures/), [seed ranges](manuscript/tables/seeds.tex), [decoding counts](manuscript/tables/decoding.tex) and [continuation counts](results/derived/uniform_continuation.json). Report §§5–7 detail the underlying experiments. |
 | Table 20 and §7 | [Rayyan replay](tools/check_rayyan.py): saved field judgments and a separate recount of TabClean cell outcomes. |
 
-The technical report accompanies the shared experiments. Its S-numbered tables and figures retain their labels. Unprefixed references inside that report refer to the [archived study](https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188); the map above uses the KDD numbering. The archived study's landing page is **not** the source of the paired tool; use the directory or ZIP above.
+The [figure files](manuscript/figures/) retain descriptive names from the underlying analyses. Use the paper number in the first column to find the corresponding plot and counts.
+
+| KDD figure | Plot | Data |
+| --- | --- | --- |
+| 5 · Assigned directors | [fig7_near_models.pdf](manuscript/figures/fig7_near_models.pdf) | [Rates by model](results/figures/fig7_near_models.csv) |
+| 6 · Directed rewrites and spelling | [fig4_near_entity.pdf](manuscript/figures/fig4_near_entity.pdf) | [Counts by condition](results/figures/fig4_near_entity.csv) |
+| 7 · TabClean losses and gains | [fig_tabclean_transitions.pdf](manuscript/figures/fig_tabclean_transitions.pdf) | [Paired outcomes](data/diagnostics/paired.csv) |
+| 10 · Hospital repair F1 | [fig6_scale.pdf](manuscript/figures/fig6_scale.pdf) | [Scores by model size](results/figures/fig6_scale.csv) |
+
+The technical report accompanies the shared experiments. Its S-numbered tables and figures retain their labels. Unprefixed references inside that report refer to the [archived study](https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188); the map above uses the KDD numbering. Run the commands in Report §5 from that archived checkout. Use this repository for the paired evaluator and the figure checks below.
 
 ### Offline checks in this checkout
 
@@ -73,8 +101,34 @@ The adapter verifies the input manifest and file hashes. In `pairs.program.O-W.a
 ## Data and experiment access
 
 - [Tables](data/final/) use O (original), W (word-based), S (syllable-based) and F (fresh) conditions. Hospital and Beers include dirty/reference pairs. See [the file-level data notice](data/manifests/LICENSE_SCOPE.json) and [third-party terms](THIRD_PARTY_NOTICES.md). [Selected saved outputs](artifacts/raw_outputs/) and [anonymous numerical inputs](data/witnesses/) support different checks. The latter cannot reconstruct original prompts or predictions.
-- For Movies, the directories in `data/final` contain provenance, not movie records. Follow the pinned [data guide](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/data.md) and [download instructions](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/github-delivery.md) for separately hosted history. Check [the archive digest](data/manifests/SUBMISSION_DATA.json) and your applicable terms. For the TabClean Rayyan inputs, [acquire_inputs.py](tools/acquire_inputs.py) can verify a separately obtained pair. Neither payload is mirrored here.
+- For Movies, the directories in `data/final` contain provenance, not movie records. Follow the pinned [data guide](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/data.md) and [download instructions](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/github-delivery.md) for separately hosted history. Check [the archive digest](data/manifests/SUBMISSION_DATA.json) and your applicable terms. The historical archive stays outside this checkout.
 - Use the [archived checkout](https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188) for the original study's full replay, including [baseline scoring](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/baseline-scoring.md). Twelve Baran runs lack correction lists. For continuation, 12 earlier summaries differ from the uniform scorer; Table 19 uses the [uniform integer counts](results/derived/uniform_continuation.json).
 - For fresh experiments start with `python3 -B tools/experiments.py --plan --experiment cleaning --dataset hospital --model local:qwen2.5-7b`. See [all eight routes](tools/experiments.py), [client dependencies](environment/requirements-experiments.txt) and the [execution guide](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/experiment-execution.md). Use your own account and credentials. Check local configuration with `--preflight`; model catalogue lookup and paid generation are separate opt-in actions. Keep credentials and new responses outside version control. No new inference is necessary to check the reported numbers.
+
+### Rayyan: replay or run TabClean
+
+To check the saved results in §7 and Table 20, run `python3 -B tools/check_rayyan.py` **here**. The 948-difference audit table and the 960-difference TabClean input serve different purposes.
+
+For a **new TabClean run**, use the [archived checkout](https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188) described under [Hospital](#re-score-the-saved-hospital-outputs). Its launcher reads the two Rayyan CSVs from `artifacts/raw_outputs/e4/inputs/rayyan/`. Follow the [execution guide](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/experiment-execution.md) for the separate TabClean checkout, dependencies and your own provider configuration. If you do not already have [the specified TabClean revision](https://github.com/Wangyibo321/TabClean/tree/ae292b6ff8118c8786cd7c97364e9a8a07f00b62), fetch it once from the root of this repository:
+
+```sh
+git clone --no-checkout https://github.com/Wangyibo321/TabClean.git ../TabClean
+git -C ../TabClean checkout --detach ae292b6ff8118c8786cd7c97364e9a8a07f00b62
+export TABCLEAN_ROOT="$PWD/../TabClean"
+```
+
+Use absolute paths for both `CORE_TEST_ARCHIVE` and `TABCLEAN_ROOT`. The following preflight checks the files and configuration without contacting the model provider:
+
+```sh
+(
+  cd "${CORE_TEST_ARCHIVE:?Set CORE_TEST_ARCHIVE to the archived CoRe checkout}" || exit 1
+  python3 -B tools/experiments.py --experiment tabclean --dataset rayyan \
+    --model custom:deepseek/deepseek-v4-pro --tabclean-root "${TABCLEAN_ROOT:?Set TABCLEAN_ROOT to the TabClean checkout}" --preflight
+)
+```
+
+`resolved_inputs` should list the dirty and clean Rayyan tables, and `tabclean_source_verified` should be `true`. In an offline-only environment the preflight also lists any missing experiment dependencies and credentials and exits with status 3. The two directories have different roles: `--tabclean-root` selects the upstream program, not the data. In this repository [acquire_inputs.py](tools/acquire_inputs.py) can verify a separately obtained pair outside the checkout. It does not install those files for the launcher.
+
+### Verify the checkout
 
 For an integrity check from the repository root, run `shasum -a 256 -c MANIFEST.sha256` (or `sha256sum -c MANIFEST.sha256` on Linux). The [source snapshot inventory](SOURCE.sha256) identifies files copied unchanged from the archived checkout.
