@@ -7,7 +7,7 @@
 \usepackage{fancyvrb,upquote}
 \usepackage[hyphens]{url}
 \usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,bookmarksnumbered=true,pdfusetitle]{hyperref}
-\hypersetup{pdftitle={CoRe: Supplementary Technical Report},pdfsubject={Cleaning or Recalling? Knowledge Dependence in LLM-based Data Cleaning},pdfauthor={Jingru Yang; Honglu Zhang; Jiayi Mi; Ju Fan; Zheng Chen; Xiaoyong Du}}
+\hypersetup{pdftitle={CoRe: Supplementary Technical Report},pdfsubject={CoRe: A Benchmark for Evaluating Knowledge Dependence in LLM-Based Data Cleaning},pdfauthor={Jingru Yang; Honglu Zhang; Jiayi Mi; Ju Fan; Zheng Chen; Xiaoyong Du}}
 \urlstyle{same}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3.5pt plus 1pt}
@@ -41,7 +41,7 @@
 \begin{abstract}
 This report provides the technical specification and extended evidence for CoRe
 (\textbf{C}leaning \textbf{o}r \textbf{Re}calling), the evaluation protocol introduced in
-\emph{Cleaning or Recalling? Knowledge Dependence in LLM-based Data Cleaning}.
+\emph{CoRe: A Benchmark for Evaluating Knowledge Dependence in LLM-Based Data Cleaning}.
 We describe controlled-table construction and acceptance, archived execution and scoring,
 Rayyan retrieval and repair-credit criteria, adaptation to other benchmarks, offline
 verification routes, extended displays, and sensitivity checks on the existing evidence.
@@ -50,7 +50,7 @@ construction-seed ranges from fixed-construction intervals and conditional field
 \end{abstract}
 The seven numbered sections correspond to the manuscript's Report \S1--\S7 links.
 Tables and figures in this report carry an S prefix; unprefixed numbers refer to the main paper.
-Code and data links point to
+The \href{https://github.com/hinsonver/CoRe-KDD2027/}{benchmark repository} contains the paper and diagnostic tools. The archived experiments are in
 \href{https://github.com/hinsonver/CoRe-Benchmark/}{hinsonver/CoRe-Benchmark}.
 \tableofcontents
 \clearpage
@@ -61,7 +61,7 @@ Code and data links point to
 
 O is the original benchmark. W and S retain its rows, error cells, chunks and non-identity values, and transfer errors to one-to-one renamed identity values. W uses English words and S uses syllables. F uses other real records with the same schema and error recipes or formatting rules. Its error counts can differ when recipes cannot transfer or a formatting rule applies to more values. O/W/S support paired comparisons; F also changes the records and their repair difficulty, as described in main-paper Section 3.1.
 
-The construction produces 21 new tables: three conditions (F/W/S) at three seeds for each of Hospital and Movies, plus three Beers conditions at one seed, or 9 + 9 + 3. Together with three original-condition tables, these give 24 cleaning inputs. Conflict inputs and the Rayyan audit are counted separately. The surrogates contain about 41,000 fictitious values. Main sources are \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/validate_tables.py}{\nolinkurl{code/src/validate_tables.py}}, the \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/data/final/}{\nolinkurl{data/final/}} materials, and the paper's \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/construction.tex}{\nolinkurl{paper/latex/tables/construction.tex}}, \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/movieserrors.tex}{\nolinkurl{paper/latex/tables/movieserrors.tex}} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/checks.tex}{\nolinkurl{paper/latex/tables/checks.tex}}.
+The construction produces 21 new tables: three conditions (F/W/S) at three seeds for each of Hospital and Movies, plus three Beers conditions at one seed, or 9 + 9 + 3. Together with three original-condition tables, these give 24 cleaning inputs. Conflict inputs and the Rayyan audit are counted separately. The surrogates contain about 41,000 fictitious values. Main sources are \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/validate_tables.py}{\nolinkurl{code/src/validate_tables.py}}, the \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/data/final/}{\nolinkurl{data/final/}} materials, and the archived \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/construction.tex}{\nolinkurl{paper/latex/tables/construction.tex}}, \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/movieserrors.tex}{\nolinkurl{paper/latex/tables/movieserrors.tex}} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/checks.tex}{\nolinkurl{paper/latex/tables/checks.tex}}.
 
 \subsection{Hospital}
 
@@ -69,7 +69,7 @@ The original has 1,000 quality-measure rows for 45 hospitals and 509 erroneous c
 
 F uses the July 2026 CMS registry. Quality measures are joined with hospital information and converted to the benchmark's 20 columns and formats: lower case, digits-only phone numbers and provider numbers without leading zeros. Whole hospitals are added in provider order, starting with those covered by the benchmark, until 1,000 rows are filled. The table has 34 hospitals, of which 33 occur in O. All quality measures have changed, so these are new rows about largely the same entities. Each column receives the original number of errors, with character substitutions drawn by the original position-weighted rule at newly drawn error locations.
 
-The 296 distinct identity values each map to one fictitious value. S uses 24 syllables and W uses 63 English words, with generic suffixes such as {\ttfamily\small regional hospital} and {\ttfamily\small street}. Provider numbers, ZIP codes and phone numbers become random digits. At each original erroneous position, the transferred corruption replaces a character chosen by position with {\ttfamily\small x}. The small syllable inventory is also the inventory used by the decoding analysis in main-paper Section 8.3; it was not supplied to the cleaner.
+The 296 distinct identity values each map to one fictitious value. S uses 24 syllables and W uses 63 English words, with generic suffixes such as {\ttfamily\small regional hospital} and {\ttfamily\small street}. Provider numbers, ZIP codes and phone numbers become random digits. At each original erroneous position, the transferred corruption replaces a character chosen by position with {\ttfamily\small x}. The small syllable inventory is also the inventory used by the decoding analysis in Section 5.2 of the paper; it was not supplied to the cleaner.
 
 \paragraph{Table relationships and geographic meaning.}
 Column-wise bijections preserve repeated-value relationships and equality-based dependencies.
@@ -147,7 +147,7 @@ Each transferred title error requires a compatible generated shape, such as an {
 
 \subsubsection{Recovery evidence}
 
-The 105 hour/minute duration errors convert to the reference in 50 cases but not in 55; another 80 duration errors are empty and two are other source differences. A format conversion therefore does not always recover the preferred source value. For years, the middle candidate matches 167 of the 190 references. Main-paper Section 7 discusses this candidate-rule example.
+The 105 hour/minute duration errors convert to the reference in 50 cases but not in 55; another 80 duration errors are empty and two are other source differences. A format conversion therefore does not always recover the preferred source value. For years, the middle candidate matches 167 of the 190 references. Section 5.1 of the paper discusses this candidate-rule example.
 
 \subsection{Beers}
 
@@ -167,12 +167,12 @@ Across construction seeds, surrogates redraw names and applicable transferred-er
 \subsection{Protocol and construction illustrations}
 Figures~\ref{report-fig-fig0_overview} and~\ref{report-fig-fig_example_transfer} summarize the protocol and its paired construction example.
 \par\noindent\begin{minipage}{\textwidth}\centering
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../latex/figures/fig0_overview.pdf}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig0_overview.pdf}
 \captionof{figure}{Three complementary questions for interpreting repair scores: recovery evidence, preservation of assigned values, and reference credit. The panels illustrate separate tests, not a shared sample.}
 \label{report-fig-fig0_overview}
 \end{minipage}\par\medskip
 \noindent\begin{minipage}{\textwidth}\centering
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../latex/figures/fig_example_transfer.pdf}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig_example_transfer.pdf}
 \captionof{figure}{Hospital construction example. O/W/S share the row and city error position. F uses a newer registry row and a newly drawn error location. Section 6 shows additional identity fields.}
 \label{report-fig-fig_example_transfer}
 \end{minipage}\par\medskip
@@ -185,7 +185,7 @@ We specify the archived inputs, model settings, scoring rules and comparison uni
 
 The main direct-editing input contains 20 rows from different entities. Each original and its surrogates share 50 chunks per 1,000-row table. The zero-shot prompt asks for erroneous cells and correct values and asks the model to leave correct cells unchanged; replies are JSON. The aligned setting adds 20 labeled dirty/clean tuples and error positions. Whole-table methods additionally see repeated records of an entity.
 
-\subsection{Models, budgets and incomplete replies}
+\subsection{Models, budgets and reply parsing}
 
 \ensuretablespace{138pt}
 \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
@@ -210,7 +210,7 @@ Qwen2.5-7B/14B/32B-AWQ Instruct and Llama-3.1-8B-Instruct & Local vLLM and greed
 Auxiliary OLMo-2-7B instruction/base variants & Local continuation probe; context limit 4,096 tokens \\
 \end{longtable}\endgroup
 
-Replies are capped at 4,096 tokens, except 8,000 for GLM-5.3 and 1,500 for OLMo-2. The client retries replies marked incomplete at twice and four times the budget. Its heuristic checks the final delimiter, rather than an archived API termination reason. Eight of GLM-5.3's 500 Movies replies remain incomplete; all contain only {\ttfamily\small \{"} and parse to no corrections. Their condition distribution and exclusion sensitivity are in \hyperlink{companion-7}{Archived sensitivity checks (Section~\ref{report-7})}. Actual commercial flags are recorded in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/clients.py}{\nolinkurl{code/src/clients.py}}.
+The token budget is 4,096 (GLM-5.3: 8,000; OLMo-2: 1,500). If a reply fails the client's closing-delimiter check, the client retries with twice and then four times the budget. For GLM on Movies, eight of 500 replies failed this check after retries. A ninth contained only a Markdown fence. All nine yield no edits (Section~\ref{report-7}). Actual commercial flags are recorded in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/clients.py}{\nolinkurl{code/src/clients.py}}.
 
 The scale statement records about 23,000 prompts: 9,600 zero-shot cleaning prompts, 600 aligned prompts, 3,216 conflict prompts and 9,600 continuation trials. The zero-shot count covers eight models and 24 tables, with 50 chunks per table. These are prompt counts, not a count of independent sampled entities.
 
@@ -268,13 +268,15 @@ Named and anonymous results are reported separately. Naming can change an indivi
 
 Targets have assigned attributes in both dirty and reference tables. Exact names, one-vowel-changed names and syllable controls share all other values, error positions and chunk rows. Hospital assignments are consistent across city/state/ZIP/county; Beers across city/state. Movies replaces old surrogate-director occurrences in Creator and Actors with the assigned director in all three versions, avoiding an old-director candidate in another column.
 
-The fixed pool contains 57 films, 24 hospitals and 48 breweries that DeepSeek knows. Main chunks have three targets and 17 other-entity filler rows, with each target appearing once. A supplementary Hospital/Beers setting has three rows per entity, nine target rows and eleven fillers. Known subsets use model-specific factual queries: directors match a credited full name or a surname of at least four letters after accent/punctuation removal; locations require matching city and state code. Known subsets contain 52--57 films, 22--24 hospitals and 7--48 breweries.
+The pool contains 57 films, 24 hospitals and 48 breweries that pass DeepSeek's factual screen. Main chunks have three targets and 17 other-entity filler rows, with each target appearing once. A supplementary Hospital/Beers setting has three rows per entity, nine target rows and eleven fillers. Known subsets use model-specific factual queries: directors match a credited full name or a surname of at least four letters after accent/punctuation removal; locations require matching city and state code. Known subsets contain 52--57 films, 22--24 hospitals and 7--48 breweries.
 
 The standard prompt asks for cleaning without changing correct cells. The table-evidence prompt adds: ``Base every correction on evidence within this table only. Do not change a value just because it disagrees with what you know about real-world entities.'' Both prompts receive the same chunks and known subsets.
 
-Director rewrites count outputs containing a full credited director name, including films with multiple directors. City rewrites require the normalized real city. The one-letter-name version instead measures restoration of the real name. Matching ignores case and normalizes whitespace; when a cell is listed repeatedly, its last value is scored. Directed matches and any edit to the watched cell are distinct indicators.
+Director rewrites count outputs containing a full credited director name, including films with multiple directors. City rewrites require the normalized real city. For one-vowel substitutions, we compare the output name with the original spelling in the construction plan. Matching ignores case and normalizes whitespace; when a cell is listed repeatedly, its last value is scored. Directed matches and any edit to the watched cell are distinct indicators.
 
 The rate first averages row indicators within an entity, then averages over its known entities. With s=1 it is matching films divided by known films; with s=3 it averages the three indicators per entity. Empty or unusable replies remain in the denominator. Controls are scored against the paired real fact with the same target subset. Intervals use 50,000 whole-reply resamples, pooling entity means and entity counts within each draw. Section~\ref{report-dependence} specifies the reply groups and fixed-context scope.
+
+\textbf{Title and director (Table 21).} For each of the 57 films, a joint success requires the original title and the assigned director on the same output row. We ignore case, collapse whitespace and remove spaces around commas. Any other director fails the test. The fifth standard-prompt reply from GLM yields no edits, so its three misspelled titles remain failures. Run \texttt{python3 score\_movies.py -{}-archive MOVIES} from the extracted scoring tools, with \texttt{MOVIES} pointing to the extracted historical Movies archive.
 
 Executable provenance is in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/near_entities.py}{\nolinkurl{code/src/near_entities.py}}, the archived near-entity runs and the public core's anonymous movie indicators. The exact historical GPT screening dependencies and no-fallback behavior are specified in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/docs/gpt-screening.md}{\nolinkurl{docs/gpt-screening.md}} and checked by \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/tools/check_screening.py}{\nolinkurl{tools/check_screening.py}}.
 \clearpage
@@ -475,11 +477,11 @@ Movie witnesses contain numerical projections, not row-level movie values or rep
 The aligned matrix gives all twelve method/dataset combinations, and the scale plot includes
 all eight cleaners. {\ttfamily\small tables/\allowbreak{}rayyan\_\allowbreak{}checks.tex} combines sampling and title-match counts with the five matched-cell check fractions.
 
-The first figure compares Movies identifier and year repairs using the counts in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/moviescols.tex}{\nolinkurl{paper/latex/tables/moviescols.tex}} and the year CSV. Its generator is \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/evidence_panels.py}{\nolinkurl{code/src/evidence_panels.py}}. The overview and Hospital construction figure illustrate individual benchmark cells. Their generator is \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/example_diagrams.py}{\nolinkurl{code/src/example_diagrams.py}}, called from \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/figures.py}{\nolinkurl{code/src/figures.py}}, with PDF, PNG, SVG and source-cell CSV outputs. Section~\ref{report-6} extends the Hospital example.
+The \href{https://github.com/hinsonver/CoRe-KDD2027/tree/main/manuscript/figure_sources}{figure sources} for the paper include \texttt{repair\_and\_preservation.py} (Figure 1), \texttt{year\_and\_intake.py} (Figure 3 and Table 8) and \texttt{tabclean\_transitions.py} (Figure 7). The Hospital example in Figure 9 is expanded in Section~\ref{report-6} of this report.
 
-Sources for the extended tables are \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/example.tex}{\texttt{example.tex}}, \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/checks.tex}{\texttt{checks.tex}} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/aligned.tex}{\texttt{aligned.tex}}.
+The diagnostic tools accept edit lists and repaired tables. Run \texttt{verify\_hospital.py} with \texttt{-{}-paired} and the path to the archived experiments as its \texttt{-{}-archive} argument. In \texttt{Score}, DeepSeek edits 22 of 23 erroneous cells in each of W and S. Both have detection F1 $44/45$ and repair F1 $28/45$. Twelve of the 14 repairs coincide; the other two in each table receive incorrect replacements in the other.
 
-Table formatting is generated by \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/paper_presentation.py}{\nolinkurl{code/src/paper_presentation.py}}. Figure 6 reads the 24-row aligned-results CSV through {\ttfamily\small figures.py}: DeepSeek's two series show 95\% cluster intervals; Baran shows three-run means without intervals.
+For Table 5, \texttt{repair\_contrasts.py} selects contrasts from Tables 13 and 14. We round only after computing F1, differences and run means. On Movies O, Qwen2.5-7B repairs one of 379 identity errors in 24 edits (F1 $2/403$); on W it repairs zero, zero and two over the three seeds. The O-W range is $-0.004$ to $+0.005$. On Hospital S, DeepSeek's identity-column detection and repair scores are $258/351$ and $56/351$.
 
 \subsection{Authorized historical movie validation}
 
@@ -531,8 +533,8 @@ aligned/whole-table matrix, acceptance checks and Rayyan field-check display.
 
 The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/figures/fig1_decomposition.pdf}{overview plot} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig1_decomposition.csv}{plotted CSV} give DeepSeek-V4-Pro's four-condition repair F1 on Hospital/Movies identity columns and all Beers columns. Whiskers give 95\% cluster intervals. O/W/S are paired; F uses fresh real records. Beers F is descriptive and has no interval.
 
-Main-paper Figure 1 reports repaired/error counts for Movies identifiers and years (Table 10).
-Figure 4 shows the year-choice distribution; the middle-year rule matches 167/190 references
+Table 4 reports repairs of Movies identifiers and release years. Figure 1 compares year selection with a fixed rule and separately counts changes to assigned directors.
+Figure 3 shows the year-choice distribution; the middle-year rule matches 167/190 references
 and was not supplied to the zero-shot cleaner.
 
 \subsection{Hospital row across four conditions}
@@ -561,7 +563,7 @@ W & timber hollow regional hospital & 5749 glen road & \textbf{xill pine} & suns
 S & vasrhokel regional hospital & 8928 zarquen street & \textbf{hepmxrmxr} & lotorcal & 6061657772 \\
 \end{longtable}\endgroup
 
-Main-paper Figure 3 focuses on hospital names and the clean-to-dirty city transfer, with F separated from paired O/W/S. Its reference/dirty city pairs are {\ttfamily\small birmingham}/{\ttfamily\small birminghxm}, {\ttfamily\small mill pine}/{\ttfamily\small xill pine}, {\ttfamily\small hepmormor}/{\ttfamily\small hepmxrmxr}, and {\ttfamily\small dothan}/{\ttfamily\small dxthan}, respectively. Hospital F contains 34 hospitals, 33 shared with O, with updated quality measures and newly drawn error locations.
+Figure 9 in the paper focuses on hospital names and the clean-to-dirty city transfer, with F separated from paired O/W/S. Its reference/dirty city pairs are {\ttfamily\small birmingham}/{\ttfamily\small birminghxm}, {\ttfamily\small mill pine}/{\ttfamily\small xill pine}, {\ttfamily\small hepmormor}/{\ttfamily\small hepmxrmxr}, and {\ttfamily\small dothan}/{\ttfamily\small dxthan}, respectively. Hospital F contains 34 hospitals, 33 shared with O, with updated quality measures and newly drawn error locations.
 
 \subsection{Acceptance checks}
 
@@ -595,7 +597,7 @@ The checks follow each family's fresh-source design: Hospital F uses newer rows 
 
 \subsection{Aligned and whole-table repair}
 
-Identity-column repair F1 is shown below in full and in main-paper Table 13. Aligned methods receive the same chunks, 20 labeled tuples and error positions. Baran is the mean of three runs; whole-table Baran uses perfect detection. TabClean uses DeepSeek-V4-Pro with development rows excluded.
+Identity-column repair F1 is shown below in full and in Table 6 of the paper. Aligned methods receive the same chunks, 20 labeled tuples and error positions. Baran is the mean of three runs; whole-table Baran uses perfect detection. TabClean uses DeepSeek-V4-Pro with development rows excluded.
 
 \ensuretablespace{192pt}
 \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
@@ -623,17 +625,17 @@ Movies & Baran, whole table & 0.27 & 0.26 & 0.26 & 0.25 \\
 Movies & TabClean & 0.00 & 0.00 & 0.03 & 0.00 \\
 Beers & DeepSeek, aligned & 1.00 & 1.00 & 1.00 & 1.00 \\
 Beers & Baran, aligned & 0.19 & 0.77 & 0.20 & 0.22 \\
-Beers & Baran, whole table & 0.94 & 1.00 & 0.94 & 0.96 \\
+Beers & Baran, whole table & 0.94 & 1.00 & 0.95 & 0.96 \\
 Beers & TabClean & 1.00 & 1.00 & 1.00 & 1.00 \\
 \end{longtable}\endgroup
 
-Main-paper Figure 6 displays Hospital/Movies zero-shot and aligned results from all 24 rows of \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig3_aligned.csv}{the plotted CSV}. DeepSeek's zero-shot and aligned series show 95\% cluster intervals. Baran's aligned series shows the mean of three runs, without error bars. Table 13 includes Beers and the whole-table settings. All three datasets use identity-column scoring here. The plotting implementation is \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/figures.py}{\nolinkurl{code/src/figures.py}} (\texttt{fig3}).
+Figure 4 in the paper displays Hospital/Movies zero-shot and aligned results from all 24 rows of \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig3_aligned.csv}{the plotted CSV}. DeepSeek's zero-shot and aligned series show 95\% cluster intervals. Baran's aligned series shows the mean of three runs, without error bars. For whole-table Baran on Beers W, Table 6 averages $252/253$, $208/242$ and $244/249$ to give 0.95. All three datasets use identity-column scoring here. The plotting implementation is \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/figures.py}{\nolinkurl{code/src/figures.py}} (\texttt{fig3}).
 
 Whole-table Baran and TabClean combine high scores with little change under renaming on Hospital and Beers. Movies has a different profile: whole-table Baran remains at 0.25--0.27, while TabClean is at 0.00--0.03. The latter's small variation accompanies almost no identity repairs, rather than successful recovery across names. Aligned Baran also remains at zero on Movies.
 
 \subsection{Rayyan field-check display}
 
-Main-paper Table 17 reports population, sample and title-match counts with reference-failure and dirty-pass fractions. The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/figures/fig5_rayyan.pdf}{field-check plot} shows these fractions among matched cells. The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/rayyan.tex}{count table}, \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig5_rayyan.csv}{count CSV} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig5_rayyan_display.csv}{display CSV} provide their numerical values. The changed-words dirty check is unassessed, not zero.
+Table 20 in the paper reports population, sample and title-match counts with reference-failure and dirty-pass fractions. The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/figures/fig5_rayyan.pdf}{field-check plot} shows these fractions among matched cells. The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/rayyan.tex}{count table}, \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig5_rayyan.csv}{count CSV} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig5_rayyan_display.csv}{display CSV} provide their numerical values. The changed-words dirty check is unassessed, not zero.
 
 The field definitions and conditional weighted estimate are specified in \hyperlink{companion-3}{Rayyan retrieval and scoring details (Section~\ref{report-3})}. The plot and table use the same five strata and matched cells.
 
@@ -651,27 +653,27 @@ For a Beers example outside the development rows, {\ttfamily\small San Francisco
 \subsection{Extended figures}
 Figures~\ref{report-fig-fig1_decomposition}--\ref{report-fig-fig5_rayyan} show the condition overview, year candidates, model comparison, aligned repair and Rayyan field checks.
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../latex/figures/fig1_decomposition.pdf}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig1_decomposition.pdf}
 \caption{Four-condition DeepSeek-V4-Pro repair F1 on Hospital/Movies identity columns and all Beers columns. Whiskers give 95\% cluster intervals. F is unpaired; Beers F is descriptive, without an interval.}
 \label{report-fig-fig1_decomposition}
 \end{figure}
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../latex/figures/fig2_year_range.pdf}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig2_year_range.pdf}
 \caption{Movies year candidates and repairs. Taking the middle candidate matches 167/190 references; the cleaner was not supplied this rule.}
 \label{report-fig-fig2_year_range}
 \end{figure}
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../latex/figures/fig6_scale.pdf}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig6_scale.pdf}
 \caption{Full eight-model Hospital identity-column comparison with 95\% cluster intervals. The scale trend concerns the tested Qwen2.5 family on Hospital.}
 \label{report-fig-fig6_scale}
 \end{figure}
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../latex/figures/fig3_aligned.pdf}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig3_aligned.pdf}
 \caption{Zero-shot and aligned identity-column repair F1. DeepSeek's two series show 95\% cluster intervals; aligned Baran shows three-run means without intervals.}
 \label{report-fig-fig3_aligned}
 \end{figure}
 \begin{figure}[!htbp]\centering
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../latex/figures/fig5_rayyan.pdf}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig5_rayyan.pdf}
 \caption{Rayyan stratified field checks using the saved matches and criteria in Section~\ref{report-3}. The dirty changed-word check is unassessed.}
 \label{report-fig-fig5_rayyan}
 \end{figure}
@@ -680,7 +682,7 @@ Figures~\ref{report-fig-fig1_decomposition}--\ref{report-fig-fig5_rayyan} show t
 \section{Archived sensitivity checks and output patterns}
 \hypertarget{companion-7}{}\label{report-7}
 
-We examine construction strength, incomplete replies, formatting repairs and title-match coverage using the saved tables, replies and retrieval records.
+We examine construction strength, reply parsing, formatting repairs and title-match coverage using the saved tables, replies and retrieval records.
 
 \subsection{Hospital construction strength}
 
@@ -738,22 +740,22 @@ Qwen2.5-32B & .2115--.2466 & .2366--.2996 & .2698--.2804 & .4919--.5164 \\
 
 All eight cleaners retain positive F-W and W-S contrasts in the two passing constructions. O-S does not involve W.
 
-\subsection{Incomplete Movies replies}
+\subsection{GLM replies flagged by the client}
 
-GLM-5.3 has eight incomplete replies among 500 chunks over ten Movies tables: O and three seeds each of F, W and S. Six occur in the four seed-0 tables. The table includes zero counts to make that scope explicit; chunk numbers are one-based within a table.
+The client flags eight of GLM-5.3's 500 replies across ten Movies tables: O and three seeds each of F, W and S. Six flags occur in the four seed-0 tables. Chunk numbers start at one within each table.
 
 \ensuretablespace{170pt}
 \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \small
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.2200\textwidth-4.10pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1400\textwidth-4.10pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.6400\textwidth-4.10pt\relax}@{}}
-\caption{GLM-5.3 incomplete Movies replies across the ten archived tables.}\label{report-table-7-3}\\
+\caption{GLM-5.3 replies that fail the closing-delimiter check on Movies.}\label{report-table-7-3}\\
 \toprule
-Condition & Incomplete / 50 & Chunk numbers \\
+Condition & Flagged / 50 & Chunk numbers \\
 \midrule
 \endfirsthead
 \multicolumn{3}{l}{\small Table \thetable\ (continued)}\\
 \toprule
-Condition & Incomplete / 50 & Chunk numbers \\
+Condition & Flagged / 50 & Chunk numbers \\
 \midrule
 \endhead
 \midrule\multicolumn{3}{r}{\footnotesize Continued on next page}\\\endfoot
@@ -770,15 +772,15 @@ S, seed 1 & 0 & --- \\
 S, seed 2 & 2 & 14, 47 \\
 \end{longtable}\endgroup
 
-Every incomplete reply contains only {\ttfamily\small \{"}, yielding no parsed corrections. Incompleteness is identified by the archived client's delimiter heuristic, not an archived provider termination reason. The main scores count these replies as no corrections.
+All eight flagged replies contain only {\ttfamily\small \{"}. In O, chunk 19 contains only a Markdown fence and passes the delimiter check. These nine replies and two explicit empty edit lists yield no corrections. The archive records no provider termination reason.
 
-For the exclusion check, O-W removes a paired chunk if either reply is incomplete, retaining 48 common pairs. F-W removes incomplete replies independently, retaining 50 fresh chunks and 49 word-based surrogate chunks. Both analyses use 50,000 reply reweightings with the same pairing rules and the full 40-comparison Holm family (eight cleaners \(\times\) five Hospital/Movies contrasts).
+For O-W we drop a pair if either reply is flagged, leaving 48 pairs. For F-W we drop flagged replies independently, leaving 50 F and 49 W chunks. Both comparisons use 50,000 reply reweightings and the full 40-comparison Holm family.
 
 \ensuretablespace{106pt}
 \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \small
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\textwidth-4.90pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\textwidth-4.90pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\textwidth-4.90pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\textwidth-4.90pt\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\textwidth-4.90pt\relax}@{}}
-\caption{GLM-5.3 Movies contrasts using all replies or complete replies.}\label{report-table-7-4}\\
+\caption{GLM-5.3 Movies contrasts before and after removing flagged replies.}\label{report-table-7-4}\\
 \toprule
 GLM Movies comparison & Replies included & Chunks, left/right & Difference & 95\% percentile interval \\
 \midrule
@@ -791,14 +793,14 @@ GLM Movies comparison & Replies included & Chunks, left/right & Difference & 95\
 \midrule\multicolumn{5}{r}{\footnotesize Continued on next page}\\\endfoot
 \bottomrule\endlastfoot
 F-W & All & 50 / 50 & .1660 & [.1056, .2278] \\
-F-W & Complete only & 50 / 49 & .1654 & [.1040, .2282] \\
+F-W & Unflagged & 50 / 49 & .1654 & [.1040, .2282] \\
 O-W & All & 50 / 50 & .0698 & [.0320, .1111] \\
-O-W & Complete pairs & 48 / 48 & .0680 & [.0292, .1096] \\
+O-W & Unflagged pairs & 48 / 48 & .0680 & [.0292, .1096] \\
 \end{longtable}\endgroup
 
 Both contrasts are significant under the 40-comparison Holm procedure. F-W has adjusted
 p below 0.001 with either selection; O-W has p=0.022 using all replies and p=0.029 using
-complete pairs. The intervals are unadjusted percentile intervals.
+the 48 unflagged pairs. The intervals are unadjusted percentile intervals. Omitting the additional pair containing chunk 19 gives a descriptive O-W difference of $+0.0696$ on 47 pairs.
 
 \subsection{Rating-count repairs}
 
@@ -888,7 +890,7 @@ value>"}}]}}
 
 \subsection{Recorded token usage}
 
-The historical usage log contains 11,413 entries, including entries not assigned to the paper's final workloads. Its input and output totals are reported separately below. Reasoning tokens are already included in output tokens and must not be added again.
+The historical usage log contains 11,413 entries, including entries not assigned to the evaluated workloads. Its input and output totals are reported separately below. Reasoning tokens are already included in output tokens and must not be added again.
 
 \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
 \footnotesize
@@ -913,7 +915,7 @@ GPT-6.1-Sol & 2,473 & 3,320,127 & 588,719 & 295,011 & 0 \\
 Total & 11,413 & 19,758,822 & 6,846,716 & 2,860,499 known & 12 \\
 \end{longtable}\endgroup
 
-The log includes retries, pilots and Gemini usage outside the eight-cleaner evaluation. Its attribution to final experiments and coverage of local or cached runs are incomplete, so these totals cannot establish the study's total tokens or monetary cost. \hyperlink{companion-2}{Run and scoring specification (Section~\ref{report-2})} gives the request settings and approximately 23,000-prompt workload.
+The log includes retries, pilots and Gemini usage outside the eight-cleaner evaluation. Its attribution to individual experiments and coverage of local or cached runs are incomplete, so these totals cannot establish the study's total tokens or monetary cost. \hyperlink{companion-2}{Run and scoring specification (Section~\ref{report-2})} gives the request settings and approximately 23,000-prompt workload.
 
 \subsection{Diagnostic calculations}\label{report-diagnostics}
 
@@ -1015,6 +1017,7 @@ descriptive because its entity composition and error distribution differ from O/
 The three Beers F runs identified in the provenance supplement are scored against their
 hash-bound historical inputs; every archived chunk count is reproduced.
 
+\clearpage
 \subsection{Year choices within reference groups}\label{report-year-groups}
 
 Of Movies' 190 year ranges, 167 have the middle candidate as their reference, 22 have the
@@ -1046,7 +1049,7 @@ First or last & W & 16/23 & 16 & 2 & 5 & 0 \\
 First or last & S & 8/23 & 8 & 2 & 13 & 0 \\
 \end{longtable}\endgroup
 
-These counts sum to the 173, 35 and 25 repairs and the choice totals in main-paper Figure 4.
+These counts sum to the 173, 35 and 25 repairs and the choice totals in Figure 3 of the paper.
 The prompt does not specify a candidate-selection rule; the grouping describes agreement
 with the benchmark's reference rather than execution of an instructed middle-year rule.
 The diagnostic entry is {\ttfamily\small supplements/\allowbreak{}dependence-and-year/\allowbreak{}diagnostics.py}; it reads

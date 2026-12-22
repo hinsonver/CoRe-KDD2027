@@ -67,4 +67,24 @@ The second command adds `pairs.direct` and `pairs.program` for O-W, O-S and W-S.
 
 The JSON receipt includes file hashes, row counts, and metrics for original (O), word (W) and syllable (S) names. The direct cleaner receives 50 chunks of 20 rows per condition. TabClean uses a whole-table program with 150 development rows and is evaluated on the other 850 rows. These are **different information and scoring conditions**, not a ranking. As a check on the complete input, the O outputs reproduce (E,P,D,R) = (509,499,498,464) and (423,375,375,375), respectively. Passing the synthetic example does not require access to this archive.
 
-All examples in this folder are invented. No historical Hospital rows, third-party program outputs, credentials, or Movies data are redistributed here. The code and invented example are covered by the included [license](LICENSE); that notice does not cover separate historical inputs. Run the tests with `python3 -B -m unittest discover -v`; to include the historical check, set `CORE_TEST_ARCHIVE` to the same local checkout.
+## Optional: replay title and director outcomes on Movies
+
+Download and extract [CoRe-submission-VE-M01-M05-historical.zip](https://github.com/hinsonver/CoRe-Benchmark/releases/download/v0.2.0-review-private-20261026/CoRe-submission-VE-M01-M05-historical.zip) separately. Check the [data guide](https://github.com/hinsonver/CoRe-Benchmark/blob/e6534139f5c6c27f5d5e02ea3ae391e86704e188/docs/data.md) for source terms. Point to the directory containing `BUNDLE.json`, not the ZIP or repository checkout. The scorer checks the pinned manifest and all 11 files it reads against SHA-256, executes no archive code and prints only aggregate JSON.
+
+```sh
+python3 -B score_movies.py --archive /path/to/historical-movies
+```
+
+Each model's factual screen selects the same 57 films for both prompts. Only the single-vowel variant (`near`, support 1) is scored. The construction plan maps each reply's local positions to three targets in a 20-row chunk, with 19 chunks per prompt. Missing or duplicate target mappings, screen entries or replies stop the replay.
+
+- `title` counts matches to the original spelling (`famous.name` in the plan). Both the dirty and reference tables contain the altered spelling. This is not repair F1.
+- `joint` also requires that the assigned director on that row remain unchanged after case and whitespace normalization, including spaces around commas. Any other director fails. Other columns are ignored.
+- `both`, `standard_only` and `evidence_only` partition the films meeting the joint criterion under at least one prompt. For DeepSeek-V4-Pro the counts are 7, 3 and 16: title matches fall from 52 to 41, but joint successes rise from 10 to 23.
+
+An explicit empty edit list is valid. The unusable fifth standard reply for GLM-5.3 contributes no successes; all three affected targets remain in the denominator of 57. These are descriptive counts, not significance tests.
+
+## Tests and license
+
+Run `python3 -B -m unittest discover -v`. To include the optional historical checks, set `CORE_TEST_ARCHIVE` to the Hospital checkout and `CORE_MOVIES_ARCHIVE` to the extracted Movies directory. Either can be set independently.
+
+All examples in this folder are invented. No historical Hospital rows, third-party program outputs, credentials, or Movies data are redistributed here. The code and invented example are covered by the included [license](LICENSE); that notice does not cover separate historical inputs.

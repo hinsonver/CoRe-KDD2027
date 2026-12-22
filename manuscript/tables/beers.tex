@@ -1,11 +1,11 @@
 \begin{table}[t]
-  \caption{Beers identity-column repair F1, O$-$S contrasts and repaired cities (O/F/W/S, of 127). $^\dagger$: Holm-corrected $p<0.05$ across eight O$-$S contrasts using entity/reply weights. We compute differences before rounding. Scores for F are descriptive only. The distributions of breweries and alcohol content differ between F and O.}
+  \caption{Beers identity-column repair F1, O$-$S contrasts and correctly split city fields (O/F/W/S, out of 127). $^\dagger$: Holm-corrected $p<0.05$ across eight O$-$S contrasts using entity/reply weights. We compute differences before rounding. Scores for F are descriptive only. The distributions of breweries and alcohol content differ between F and O.}
   \label{tab:beers}
   \small
   \setlength{\tabcolsep}{3.5pt}
   \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccccr@{}}
     \toprule
-    Model & O & F & W & S & O$-$S & Cities repaired \\
+    Model & O & F & W & S & O$-$S & City fields repaired \\
     \midrule
     DeepSeek-V4-Pro & 0.27 & 0.24 & 0.11 & 0.28 & $-$0.01 & 20 / 18 / 8 / 22 \\
     Qwen3.8-Max & 0.94 & 0.61 & 0.82 & 0.69 & +0.24$^\dagger$ & 122 / 67 / 108 / 82 \\

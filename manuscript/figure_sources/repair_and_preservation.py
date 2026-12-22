@@ -31,7 +31,7 @@ def read_source(path, digest):
 
 
 def table_inputs():
-    report = read_source(YEAR_SOURCE, "08157b831e862bd801c8a89face3098c1a208802b2b5b5f9c16bcea96acc7ad5")
+    report = read_source(YEAR_SOURCE, "f2681e954ca5f29c5c3955ca87222894a7e53396be92ea292037277b9a7d6117")
     table = report.split(r"\label{report-year-reference-groups}", 1)[1].split(r"\end{longtable}", 1)[0]
     cells = {}
     for group, condition, correct, size in re.findall(

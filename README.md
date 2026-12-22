@@ -1,6 +1,6 @@
 # CoRe: A Benchmark for Evaluating Knowledge Dependence in LLM-Based Data Cleaning
 
-[Paper](paper/CoRe-KDD.pdf) · [Supplementary technical report](paper/CoRe-Supplementary-Technical-Report.pdf) · [Input formats and worked examples](cleaner-intake/README.md) · [Download the scoring tools](paper/CoRe-cleaner-intake.zip) · [Data sources and licenses](THIRD_PARTY_NOTICES.md)
+[Paper](paper/CoRe-KDD.pdf) · [Supplementary technical report](paper/CoRe-Supplementary-Technical-Report.pdf) · [Input formats and worked examples](cleaner-intake/README.md) · [CoRe diagnostic tools (ZIP)](paper/CoRe-cleaner-intake.zip) · [Data sources and licenses](THIRD_PARTY_NOTICES.md)
 
 Jingru Yang, Honglu Zhang, Jiayi Mi, Ju Fan, Zheng Chen and Xiaoyong Du. Correspondence: Zheng Chen (202301050@muc.edu.cn).
 
@@ -16,7 +16,7 @@ python3 -B cleaner-intake/score_city.py --targets cleaner-intake/example/city-ta
 python3 -B -m unittest discover -s cleaner-intake
 ```
 
-The first example repairs one of three errors on each side, but **not the same error** (`all.lost = 1`, `all.gained = 1`). The second counts one rewrite among two known entities. Two archive tests skip until you supply the saved Hospital outputs below.
+The first example repairs one of three errors on each side, but **not the same error** (`all.lost = 1`, `all.gained = 1`). The second counts one rewrite among two known entities. Two tests use the Hospital archive and one uses the Movies archive. They skip unless you supply the respective archive below.
 
 Adapt [pair.json](cleaner-intake/example/pair.json). For each side supply the dirty and reference CSVs, a stable record key, and either a JSON edit list or a repaired CSV. Declare the varying columns, exclusions, row correspondence and information available to the cleaner. Use [score.py](cleaner-intake/score.py) for a single table. Only pair corresponding records under the same evaluation conditions. Fresh records (F) have no cellwise alignment with the original (O).
 
@@ -48,17 +48,20 @@ For the corresponding Beers comparison, start with [beers_orig](artifacts/raw_ou
 | Fig. 7, Table 8 | [Paired outcomes and count summary](data/diagnostics/), or rescore the saved Hospital outputs as below. The two cleaners see different records and have different denominators. |
 | Figs. 8–10, Tables 17–19 | [Paper figures](manuscript/figures/), [seed ranges](manuscript/tables/seeds.tex), [decoding counts](manuscript/tables/decoding.tex) and [continuation counts](results/derived/uniform_continuation.json). Report §§5–7 detail the underlying experiments. |
 | Table 20 and §7 | [Rayyan replay](tools/check_rayyan.py): saved field judgments and a separate recount of TabClean cell outcomes. |
+| Table 21 and §6 | [Title and director scoring](#re-score-titles-and-directors-on-movies) on the same 57 films under both prompts. |
 
 The [figure files](manuscript/figures/) retain descriptive names from the underlying analyses. Use the paper number in the first column to find the corresponding plot and counts.
 
 | KDD figure | Plot | Data |
 | --- | --- | --- |
-| 5 · Assigned directors | [fig7_near_models.pdf](manuscript/figures/fig7_near_models.pdf) | [Rates by model](results/figures/fig7_near_models.csv) |
+| 5 · Assigned directors | [fig_director_rate.pdf](manuscript/figures/fig_director_rate.pdf) | [Rates by model](results/figures/fig7_near_models.csv) |
 | 6 · Directed rewrites and spelling | [fig4_near_entity.pdf](manuscript/figures/fig4_near_entity.pdf) | [Counts by condition](results/figures/fig4_near_entity.csv) |
 | 7 · TabClean losses and gains | [fig_tabclean_transitions.pdf](manuscript/figures/fig_tabclean_transitions.pdf) | [Paired outcomes](data/diagnostics/paired.csv) |
+| 8 · Repair and reference examples | [fig_scoring_examples.pdf](manuscript/figures/fig_scoring_examples.pdf) | [Examples](results/figures/fig0_overview.csv) |
+| 9 · Hospital city transfer | [fig_city_transfer.pdf](manuscript/figures/fig_city_transfer.pdf) | [Example rows](results/figures/fig_example_transfer.csv) |
 | 10 · Hospital repair F1 | [fig6_scale.pdf](manuscript/figures/fig6_scale.pdf) | [Scores by model size](results/figures/fig6_scale.csv) |
 
-The technical report accompanies the shared experiments. Its S-numbered tables and figures retain their labels. Unprefixed references inside that report refer to the [archived study](https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188); the map above uses the KDD numbering. Run the commands in Report §5 from that archived checkout. Use this repository for the paired evaluator and the figure checks below.
+Tables and figures prefixed with S belong to the [technical report](paper/CoRe-Supplementary-Technical-Report.pdf). The other display numbers refer to the paper. Report §5 gives commands for the [archived experiments](https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188). Run the diagnostic tools and figure checks below in this checkout.
 
 ### Offline checks in this checkout
 
@@ -77,12 +80,13 @@ For the statistical replay use Python 3.11.16 and NumPy 2.4.6. Install dependenc
 python3 -m pip install numpy==2.4.6 reportlab==4.4.10 pypdf==6.21.4
 python3 -B tools/replay_cluster_statistics.py --output build/statistics.json
 python3 -B -m unittest discover -s tests
+python3 -B manuscript/figure_sources/check_precision.py
 python3 -B manuscript/figure_sources/repair_contrasts.py --check
 python3 -B manuscript/figure_sources/year_and_intake.py --check
 python3 -B manuscript/figure_sources/tabclean_transitions.py --check
 ```
 
-The [bound results](results/derived/cluster_statistics.json) use 50,000 draws. The 40 Hospital/Movies and eight Beers comparisons form separate Holm families. There are 240 known-subset settings. On the tested macOS arm64 environment the pinned statistical run matches the JSON byte for byte. Floating-point sums can differ in the last digits on other runtimes. The three display checks compare the Table 5 projection, Fig. 3 and Table 8, and Fig. 7. They use counts and paired outcomes, not raw model text. To redraw Fig. 1 and relabel Figs. 6 and 10 in a **working copy**, run [repair_and_preservation.py](manuscript/figure_sources/repair_and_preservation.py) and [label_panels.py](manuscript/figure_sources/label_panels.py) with Python; these overwrite the corresponding plot PDFs.
+The [bound results](results/derived/cluster_statistics.json) use 50,000 draws. The 40 Hospital/Movies and eight Beers comparisons form separate Holm families. There are 240 known-subset settings. On the tested macOS arm64 environment the pinned statistical run matches the JSON byte for byte. Floating-point sums can differ in the last digits on other runtimes. The precision check uses integer counts before rounding. The three display checks compare the Table 5 projection, Fig. 3 and Table 8, and Fig. 7. They use counts and paired outcomes, not raw model text. To redraw Fig. 1 and relabel Figs. 5, 6 and 8–10 in a **working copy**, run [repair_and_preservation.py](manuscript/figure_sources/repair_and_preservation.py) and [label_panels.py](manuscript/figure_sources/label_panels.py) with Python; these overwrite the corresponding plot PDFs.
 
 ### Re-score the saved Hospital outputs
 
@@ -97,6 +101,18 @@ python3 -B -m unittest discover -s cleaner-intake
 ```
 
 The adapter verifies the input manifest and file hashes. In `pairs.program.O-W.all`, 346 cells are repaired on both sides. Of the 29 losses, 16 are left alone and 13 get a wrong value. The 23 gains are 15 sample sizes and eight measure codes. On W, 382 edits yield 369 correct repairs. Fifteen edits disagree with a strict majority; two of them are correct. See [the paired outcomes](data/diagnostics/paired.csv) for the table of states (U: untouched, X: wrong replacement, R: repaired).
+
+### Re-score titles and directors on Movies
+
+Download the [Movies archive](https://github.com/hinsonver/CoRe-Benchmark/releases/download/v0.2.0-review-private-20261026/CoRe-submission-VE-M01-M05-historical.zip) separately. Verify the [published digest](data/manifests/SUBMISSION_DATA.json) and extract the archive outside this checkout. Set `CORE_MOVIES_ARCHIVE` to the directory containing `BUNDLE.json`.
+
+```sh
+export CORE_MOVIES_ARCHIVE="/absolute/path/to/historical-movies"
+python3 -B cleaner-intake/score_movies.py --archive "$CORE_MOVIES_ARCHIVE"
+python3 -B -m unittest discover -s cleaner-intake
+```
+
+For Table 21, `title` counts restored titles and `joint` counts those restorations that also preserve the assigned director on the same row. For DeepSeek, the standard prompt yields 52 restorations and 10 joint successes; the table-evidence prompt yields 41 and 23. Seven films meet both criteria under both prompts. See the [scoring rules](cleaner-intake/README.md#optional-replay-title-and-director-outcomes-on-movies) for how the scorer handles missing edits. Set both archive variables to run all 33 tests.
 
 ## Data and experiment access
 
