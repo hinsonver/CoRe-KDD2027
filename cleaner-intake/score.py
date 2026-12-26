@@ -110,7 +110,20 @@ class Prepared:
         return "R" if value == norm(target) else "X"
 
 
-def score(dirty, reference, *, key, edits=None, repaired=None, identity=(), exclude=()):
+def input_digest(data, key):
+    """Bind a scoring policy to both input tables, independently of CSV ordering."""
+    from hashlib import sha256
+    payload = json.dumps([key, data.dirty, data.gold], sort_keys=True,
+                         separators=(",", ":"), ensure_ascii=False, default=dict)
+    return sha256(payload.encode("utf-8")).hexdigest()
+
+
+def fingerprint(dirty, reference, *, key):
+    return input_digest(prepare(dirty, reference, key=key, edits=[]), key)
+
+
+def score(dirty, reference, *, key, edits=None, repaired=None, identity=(), exclude=(),
+          diagnostics=None):
     """Evaluate cell edits using a stable, unscored string key (not a row offset).
 
     Tables are nonempty iterables of string-to-string row mappings. All three
@@ -126,8 +139,12 @@ def score(dirty, reference, *, key, edits=None, repaired=None, identity=(), excl
     counts detections matching the normalized reference. mis_edits = P - D.
     The F1 fields are 2R/(E+P) and 2D/(E+P), or zero on a zero denominator.
     """
-    return metrics(prepare(dirty, reference, key=key, edits=edits, repaired=repaired,
-                           identity=identity, exclude=exclude))
+    data = prepare(dirty, reference, key=key, edits=edits, repaired=repaired,
+                   identity=identity, exclude=exclude)
+    if diagnostics is None:
+        return metrics(data)
+    from views import single
+    return single(data, key, diagnostics)
 
 
 def prepare(dirty, reference, *, key, edits=None, repaired=None, identity=(), exclude=()):
@@ -147,13 +164,15 @@ def prepare(dirty, reference, *, key, edits=None, repaired=None, identity=(), ex
     return Prepared(dirty, gold, columns, identity, skip, pred)
 
 
-def metrics(data):
+def metrics(data, omitted=frozenset()):
     groups = {g: dict(errors=0, predicted=0, detected=0, repaired=0)
               for g in ("all", "identity", "other")}
     for uid in data.dirty:
         if uid in data.skip:
             continue
         for c in data.columns:
+            if (uid, c) in omitted:
+                continue
             state = data.state(uid, c)
             for g in ("all", "identity" if c in data.identity else "other"):
                 counts = groups[g]
@@ -174,15 +193,28 @@ def main(argv=None):
     parser.add_argument("--dirty", required=True, help="dirty CSV")
     parser.add_argument("--reference", required=True, help="reference CSV for evaluation only")
     parser.add_argument("--key", required=True, help="unchanging unique string key column")
+    parser.add_argument("--diagnostics", type=Path, help="view configuration JSON")
     inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--fingerprint", action="store_true", help="print the input binding and exit")
     inputs.add_argument("--edits", help="JSON array of [row key, column, value] triples")
     inputs.add_argument("--repaired", help="full repaired CSV with the same keys and columns")
     parser.add_argument("--identity", action="append", default=[], help="identity column (repeatable)")
     parser.add_argument("--exclude", action="append", default=[], help="excluded key value (repeatable)")
     args = parser.parse_args(argv)
     try:
+        if args.fingerprint:
+            if args.diagnostics or args.exclude or args.identity:
+                raise ValueError("Use --fingerprint with only dirty, reference and key")
+            print(fingerprint(read_csv(args.dirty), read_csv(args.reference), key=args.key))
+            return
         payload = ({"edits": json.loads(Path(args.edits).read_text(encoding="utf-8"))}
                    if args.edits is not None else {"repaired": read_csv(args.repaired)})
+        if args.diagnostics:
+            from pair import _json
+            config = _json(args.diagnostics)
+            if not isinstance(config, dict):
+                raise ValueError("Expected a diagnostics object")
+            payload["diagnostics"] = config
         result = score(read_csv(args.dirty), read_csv(args.reference), key=args.key,
                        identity=args.identity, exclude=args.exclude, **payload)
     except (ValueError, OSError) as exc:

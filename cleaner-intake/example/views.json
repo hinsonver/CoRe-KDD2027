@@ -1,0 +1,23 @@
+{
+  "condition": "O",
+  "mask": {
+    "condition": "O",
+    "fingerprint": "7844992a5dd4dd699027ca63960b7eb8c2f8191c917d7234532be74137c49c00",
+    "cells": [
+      [
+        "b",
+        "facility"
+      ]
+    ]
+  },
+  "candidates": [
+    [
+      "a",
+      "facility",
+      [
+        "Clinic",
+        "Clerk"
+      ]
+    ]
+  ]
+}

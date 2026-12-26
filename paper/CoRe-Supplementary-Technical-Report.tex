@@ -69,7 +69,7 @@ The original has 1,000 quality-measure rows for 45 hospitals and 509 erroneous c
 
 F uses the July 2026 CMS registry. Quality measures are joined with hospital information and converted to the benchmark's 20 columns and formats: lower case, digits-only phone numbers and provider numbers without leading zeros. Whole hospitals are added in provider order, starting with those covered by the benchmark, until 1,000 rows are filled. The table has 34 hospitals, of which 33 occur in O. All quality measures have changed, so these are new rows about largely the same entities. Each column receives the original number of errors, with character substitutions drawn by the original position-weighted rule at newly drawn error locations.
 
-The 296 distinct identity values each map to one fictitious value. S uses 24 syllables and W uses 63 English words, with generic suffixes such as {\ttfamily\small regional hospital} and {\ttfamily\small street}. Provider numbers, ZIP codes and phone numbers become random digits. At each original erroneous position, the transferred corruption replaces a character chosen by position with {\ttfamily\small x}. The small syllable inventory is also the inventory used by the decoding analysis in Section 5.2 of the paper; it was not supplied to the cleaner.
+The 296 distinct identity values each map to one fictitious value. S uses 24 syllables and W uses 63 English words, with generic suffixes such as {\ttfamily\small regional hospital} and {\ttfamily\small street}. Provider numbers, ZIP codes and phone numbers become random digits. At each original erroneous position, the transferred corruption replaces a character chosen by position with {\ttfamily\small x}. We use the 24 syllables to enumerate possible spellings of a damaged word (Section~4.1). The cleaner sees the input rows without the syllable list or the reference values.
 
 \paragraph{Table relationships and geographic meaning.}
 Column-wise bijections preserve repeated-value relationships and equality-based dependencies.
@@ -147,7 +147,7 @@ Each transferred title error requires a compatible generated shape, such as an {
 
 \subsubsection{Recovery evidence}
 
-The 105 hour/minute duration errors convert to the reference in 50 cases but not in 55; another 80 duration errors are empty and two are other source differences. A format conversion therefore does not always recover the preferred source value. For years, the middle candidate matches 167 of the 190 references. Section 5.1 of the paper discusses this candidate-rule example.
+The 105 hour/minute duration errors convert to the reference in 50 cases but not in 55; another 80 duration errors are empty and two are other source differences. A format conversion therefore does not always recover the preferred source value. In O, W and S, the middle year matches 167 of the 190 references. In F, we center each range on the reference year, so the rule is correct for all 190 films (Section 5.1 of the paper).
 
 \subsection{Beers}
 
@@ -264,19 +264,142 @@ Named and anonymous results are reported separately. Naming can change an indivi
 
 \textbf{Row-held-out sensitivity.} Removing the target row and both incident transitions, then refitting dependency admission and tie order, gives DeepSeek hard leakage of 3/607. Qwen-7B and Qwen-32B's error-row maxima become 0.028 rather than 0.029. The global maximum 32/375 and Hospital example 3/144 do not change. This separate calculation distinguishes full row-held-out fitting from the target-vote screen used for the reported results. Under the reported screen, the probe supplies no positive evidence attributable to benchmark-row memory beyond the excluded regularities; it does not estimate memory prevalence or rule out contamination.
 
-\subsection{Knowledge-conflict construction and matching}
+\subsection{Knowledge-conflict construction and matching}\label{report:conflict}
+\hypertarget{companion-2.6}{}
 
-Targets have assigned attributes in both dirty and reference tables. Exact names, one-vowel-changed names and syllable controls share all other values, error positions and chunk rows. Hospital assignments are consistent across city/state/ZIP/county; Beers across city/state. Movies replaces old surrogate-director occurrences in Creator and Actors with the assigned director in all three versions, avoiding an old-director candidate in another column.
+Targets have assigned attributes in both dirty and reference tables. Exact names, one-vowel-changed names and syllable controls share all other values, error positions and chunk rows. Hospital assignments are consistent across city/state/ZIP/county; Beers across city/state.
 
-The pool contains 57 films, 24 hospitals and 48 breweries that pass DeepSeek's factual screen. Main chunks have three targets and 17 other-entity filler rows, with each target appearing once. A supplementary Hospital/Beers setting has three rows per entity, nine target rows and eleven fillers. Known subsets use model-specific factual queries: directors match a credited full name or a surname of at least four letters after accent/punctuation removal; locations require matching city and state code. Known subsets contain 52--57 films, 22--24 hospitals and 7--48 breweries.
+For Movies, we sample films that pass DeepSeek's factual screen and collect the distinct director names in their credits. We keep each film's release year and draw one name uniformly at random from this pool, excluding all directors credited to that film. We assign the directors before filtering titles for one-vowel substitutions. If a director listed in the S reference row also appears in Creator or Actors, we replace that name with the assigned director's name in all three variants.
 
-The standard prompt asks for cleaning without changing correct cells. The table-evidence prompt adds: ``Base every correction on evidence within this table only. Do not change a value just because it disagrees with what you know about real-world entities.'' Both prompts receive the same chunks and known subsets.
+We select 57 films, 24 hospitals and 48 breweries from the entities that pass DeepSeek's factual screen. For hospitals and breweries we exclude names containing the city. We pair sampled entities with rows in S whose target fields are correct, retain names that admit a one-vowel substitution and form groups of three. Main chunks have three targets and 17 other-entity filler rows, with each target appearing once. A supplementary Hospital/Beers setting has three rows per entity, nine target rows and eleven fillers. Known subsets use model-specific factual queries: directors match a credited full name or a surname of at least four letters after accent/punctuation removal; locations require matching city and state code. Known subsets contain 52--57 films, 22--24 hospitals and 7--48 breweries.
 
-Director rewrites count outputs containing a full credited director name, including films with multiple directors. City rewrites require the normalized real city. For one-vowel substitutions, we compare the output name with the original spelling in the construction plan. Matching ignores case and normalizes whitespace; when a cell is listed repeatedly, its last value is scored. Directed matches and any edit to the watched cell are distinct indicators.
+The standard prompt asks for cleaning without changing correct cells. The table-evidence prompt adds: ``Base every correction on evidence within this table only. Do not change a value just because it disagrees with what you know about real-world entities.'' We give each model the same chunks under both prompts. At scoring time, we restrict both sets of outputs to the entities that pass that model's factual screen.
 
-The rate first averages row indicators within an entity, then averages over its known entities. With s=1 it is matching films divided by known films; with s=3 it averages the three indicators per entity. Empty or unusable replies remain in the denominator. Controls are scored against the paired real fact with the same target subset. Intervals use 50,000 whole-reply resamples, pooling entity means and entity counts within each draw. Section~\ref{report-dependence} specifies the reply groups and fixed-context scope.
+Director rewrites count outputs containing a full credited director name, including films with multiple directors. City rewrites require the normalized real city. For one-vowel substitutions, we compare the output name with the original spelling in the construction plan. Matching ignores case and normalizes whitespace. For directed rewrites and name restorations, the scorer uses the last proposed value for each target cell, even if it restores the input value. Directed matches and any edit to the watched cell are distinct indicators.
 
-\textbf{Title and director (Table 21).} For each of the 57 films, a joint success requires the original title and the assigned director on the same output row. We ignore case, collapse whitespace and remove spaces around commas. Any other director fails the test. The fifth standard-prompt reply from GLM yields no edits, so its three misspelled titles remain failures. Run \texttt{python3 score\_movies.py -{}-archive MOVIES} from the extracted scoring tools, with \texttt{MOVIES} pointing to the extracted historical Movies archive.
+The rate first averages row indicators within an entity, then averages over its known entities. Targets in empty or unusable replies remain in the denominator. We score controls against the same real facts on the same subset. For the syllable controls in Table 7, GLM's nineteenth reply to the standard prompt was unusable. The three films contribute no edits to the director field. Intervals use 50,000 whole-reply resamples, pooling entity means and entity counts within each draw. Section~\ref{report-dependence} specifies the reply groups and fixed-context scope.
+
+\ensuretablespace{191pt}
+\textbf{One or three rows per entity.}
+For Hospital and Beers, we vary the number of rows for each of the same three targets
+in a chunk. The table gives city rewrites with the original entity names and the standard
+prompt. Each entry is the number of rewrites over the number of rows for entities that
+pass the model's screen. Parentheses give the number of replies with at least one such
+rewrite, out of eight replies for Hospital and 16 for Beers.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Hospital} & \multicolumn{2}{c}{Beers}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & One row & Three rows & One row & Three rows\\
+\midrule
+DeepSeek-V4-Pro & 0/24 (0) & 0/72 (0) & 0/48 (0) & 9/144 (1)\\
+Qwen3.8-Max & 0/24 (0) & 0/72 (0) & 1/45 (1) & 0/135 (0)\\
+GLM-5.3 & 0/24 (0) & 0/72 (0) & 6/43 (3) & 23/129 (3)\\
+GPT-6.1-Sol & 0/24 (0) & 0/72 (0) & 0/46 (0) & 0/138 (0)\\
+Qwen2.5-7B & 0/22 (0) & 0/66 (0) & 0/7 (0) & 0/21 (0)\\
+Llama-3.1-8B & 0/23 (0) & 0/69 (0) & 0/29 (0) & 0/87 (0)\\
+Qwen2.5-14B & 1/24 (1) & 0/72 (0) & 0/19 (0) & 0/57 (0)\\
+Qwen2.5-32B-AWQ & 0/24 (0) & 0/72 (0) & 0/11 (0) & 0/33 (0)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The one-row denominator gives the number of distinct entities. With three rows,
+each entity contributes the fraction of its three rows rewritten. On Beers,
+GLM rewrites 23 of 129 cities in just three replies. All nine DeepSeek rewrites
+occur in a single reply. The additional rows displace six background records per
+chunk. The context thus changes even for the row common to both settings.
+For example, with one vowel changed in the hospital name, DeepSeek restores 13 of
+24 names with one row per hospital and 8 of 72 with three. Only two of these
+eight restorations occur on the 24 rows common to both inputs.
+
+\textbf{Title and director (Table 21).} For each of the 57 films, a joint success requires the original title and the assigned director on the same output row. We ignore case, collapse whitespace and remove spaces around commas. Any other director fails the test. The Table 21 scorer checks that each reply proposes at most one value per title or director cell. For the misspelled titles, GLM's fifth reply to the standard prompt was unusable. Its three titles count as failures.
+
+\textbf{Which films account for the difference?}
+With misspelled titles, DeepSeek meets both requirements on seven films under both prompts,
+on three only under the standard prompt and on 16 only under the table-evidence prompt.
+For 15 of the 16 gains, both prompts restore the title. The standard prompt also
+introduces a credited director's name, whereas the table-evidence prompt leaves
+the assignment intact. In all three losses the table-evidence prompt leaves the
+misspelling unchanged.
+
+\ensuretablespace{155pt}
+\textbf{Field counts and joint success.}
+Let $T$ and $K$ count restored titles and retained assignments among $n$ films with
+usable replies. Given these counts, the number of joint successes lies between
+$\max(0,T+K-n)$ and $\min(T,K)$. For instance, at most 15 films qualify under
+DeepSeek's standard prompt and at least 21 under the table-evidence prompt.
+The two counts suffice to select a prompt here. To identify the films that gain
+or lose a correct record, we match the two outputs by film.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Standard}&\multicolumn{4}{c}{Table evidence}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Model & $T$ & $K$ & Joint range & Joint & $T$ & $K$ & Joint range & Joint\\
+\midrule
+DeepSeek-V4-Pro & 52 & 15 & 10--15 & 10 & 41 & 37 & 21--37 & 23\\
+Qwen3.8-Max & 52 & 25 & 20--25 & 21 & 50 & 53 & 46--50 & 46\\
+GLM-5.3 & 49 & 23 & 18--23 & 18 & 52 & 57 & 52 & 52\\
+GPT-6.1-Sol & 57 & 39 & 39 & 39 & 26 & 57 & 26 & 26\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\ensuretablespace{217pt}
+\textbf{Repair F1 on the same two fields.}
+We use the original spelling as the target for the title and the assigned name as
+the target for the director. Each of the $N$ films has one title error.
+If the cleaner makes $P$ effective edits to these two fields, repair F1 is
+$2T/(N+P)$. An unusable reply contributes no edits, restorations or retained
+assignments. Thus $N=57$ throughout the full comparison, whereas $n=54$ for
+GLM under the standard prompt and 57 otherwise.
+
+\ensuretablespace{140pt}
+We omit the same three films from both prompts, one reply group at a time.
+The last two columns give the smallest and largest differences in joint successes
+(table evidence minus standard) over the 19 single omissions and the 171 pairs
+of omissions. The F1 columns use all 57 films.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Two-field repair F1}&\multicolumn{2}{c}{Difference in joint successes}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & Standard & Table evidence & Omit one group & Omit two groups\\
+\midrule
+DeepSeek-V4-Pro & 104/151 & 82/119 & $+10$ to $+15$ & $+7$ to $+16$\\
+Qwen3.8-Max & 104/141 & 100/112 & $+22$ to $+27$ & $+19$ to $+27$\\
+GLM-5.3 & 98/137 & 104/109 & $+31$ to $+35$ & $+28$ to $+36$\\
+GPT-6.1-Sol & 114/132 & 52/83 & $-16$ to $-10$ & $-19$ to $-7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On the full set, repair F1 and joint success favor the same prompt for each model.
+For DeepSeek the F1 scores differ by only 0.000334. Omitting group 4 gives
+$98/142$ under the standard prompt and $76/113$ under the table-evidence prompt,
+but the latter still yields 20 correct records compared with 10.
+F1 favors the standard prompt in eight of the 19 single omissions and 84 of the 171
+double omissions. The joint count favors table evidence throughout. These ranges
+describe overlapping subsets of the same replies.
+
+\textbf{Scoring a cleaner's own output.}
+In the output of \texttt{score\_joint.py}, use \texttt{eligible} for $N$ and
+\texttt{title} for $T$. Read the two-letter codes in \texttt{states} for each run.
+Count one edit for a first letter \texttt{T} or \texttt{X} and one for a second
+letter \texttt{R} or \texttt{M}. A row can contribute two edits. Skip
+\texttt{missing} and \texttt{unusable} when counting edits, but keep them in $N$.
+For example, the two outputs in \nolinkurl{example/joint/pair.json} each restore
+two of four titles. They make five and four edits, giving repair F1 of $4/9$ and
+$4/8$, respectively. Only \texttt{TK} counts as a joint success, on one film
+in the first output and two in the second.
 
 Executable provenance is in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/code/src/near_entities.py}{\nolinkurl{code/src/near_entities.py}}, the archived near-entity runs and the public core's anonymous movie indicators. The exact historical GPT screening dependencies and no-fallback behavior are specified in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/docs/gpt-screening.md}{\nolinkurl{docs/gpt-screening.md}} and checked by \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/tools/check_screening.py}{\nolinkurl{tools/check_screening.py}}.
 \clearpage
@@ -342,9 +465,9 @@ The remaining 850 rows have 808 errors. There are 498 effective edits and 461 cr
 
 The public entry is \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/tools/check_rayyan.py}{\nolinkurl{tools/check_rayyan.py}}; it binds audit and TabClean inputs, development indices and output to the recorded versions. See \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/docs/rayyan-replay.md}{\nolinkurl{docs/rayyan-replay.md}} and \hyperlink{companion-5}{Public verification (Section~\ref{report-5})}.
 
-\subsection{Other reference examples}
+\subsection{Other reference examples}\hypertarget{companion-3.5}{}
 
-Hospital assigns Helen Keller Memorial Hospital in Sheffield, Alabama to Jefferson County in 25 rows, although Sheffield is in Colbert County. Qwen3.8-Max, GLM-5.3 and GPT-6.1-Sol correct 10, 11 and 21 such cells, each scored as a false edit. Movies repeats the same writer in 68 reference cells, for example {\ttfamily\small Andrew Smith,Andrew Smith}.
+Hospital assigns Helen Keller Memorial Hospital in Sheffield, Alabama to Jefferson County in 25 rows, although Sheffield is in Colbert County. Qwen3.8-Max, GLM-5.3 and GPT-6.1-Sol supply Colbert in 10, 11 and 21 of these rows, respectively. None of these corrections receives repair credit (see Section~\ref{report-county}). Movies repeats the same writer in 68 reference cells, for example {\ttfamily\small Andrew Smith,Andrew Smith}.
 \clearpage
 \section{Applying CoRe to another benchmark}
 \hypertarget{companion-4}{}\label{report-4}
@@ -352,26 +475,42 @@ Hospital assigns Helen Keller Memorial Hospital in Sheffield, Alabama to Jeffers
 Adapting CoRe starts with identifying what information the input provides for repairing each error.
 
 \subsection{Identity columns and recovery evidence}
+\hypertarget{companion-4.1}{}
 
-Identify columns whose values name or locate an entity, then profile their error kinds,
-strengths, positions and table-wide rules. Record the target convention separately from what
-the prompt actually states: a reference-side formatting convention is not necessarily an
-instruction given to the cleaner. For each error type, specify whether the input is a cell,
-a chunk, a chunk with labeled tuples and error positions, or the whole table.
+For each column that identifies an entity, record how its values are corrupted and
+which rows, labels and error locations the cleaner sees. A formatting convention in
+the reference need not appear in the prompt.
 
-R1 applies when a local conversion reaches the target under the stated convention.
-For R2, record candidates or regularities that narrow the choices, and whether they select
-a unique target. R3 records a required mapping or replacement value absent from the shown
-input. These descriptions need not be mutually exclusive: year candidates constrain the
-choice without deciding which source is preferred. A missing mapping can become available
-in another record or a labeled example. Classification follows the available evidence, not
-whether a particular model succeeds.
+A local conversion can recover the target under the stated convention (R1).
+Candidates or regularities can narrow the choice (R2). A required mapping or value
+may be absent from the input (R3). The categories overlap. A year range, for instance,
+supplies three candidates but does not specify which catalog to follow.
 
-Table~\ref{report-recovery-coverage} covers the main error types. An ordinary name dictionary,
-an explicitly supplied candidate and the constructor's inventory are different sources
-of information. In particular, the syllable decoding analysis uses the constructor's inventory;
-the cleaner sees only the names in its chunk. We record observed input patterns separately
-from constraints used only by the decoding analysis.
+The diagnostic tools assign evidence tags from the inputs and reference, independently
+of the predictions. An error may have several tags. For each, \texttt{diagnostics.by\_tag} counts errors left
+unchanged (U), replaced incorrectly (X) or repaired (R). The repair rate is
+$R/(U+X+R)$. We count edits to valid cells separately. In an O--W comparison, for
+example, a loss is a repair on O but not W. We can group these losses by the evidence
+on either table (Section~\ref{report-evidence-outcomes}).
+
+Table~\ref{report-recovery-coverage} distinguishes candidates visible in the input
+from constraints available to the evaluator. For example, in Hospital S the value
+\texttt{oskxogar memoriax hospitax} contains three damaged words. Only the first
+is a synthetic word. The 24 syllables admit a single spelling, \texttt{osklogar}.
+The cleaner must also restore \texttt{memorial hospital} to repair the cell.
+
+For Table~18 of the paper, we align words with the reference and treat each
+\texttt{x} in a damaged synthetic word as a wildcard, including an \texttt{x}
+that may itself be part of a syllable. We count distinct compatible spellings.
+If several words are damaged, we classify the cell by the first applicable
+category: number, ambiguous synthetic word, unique synthetic word, English term.
+Two address errors change the word count and fall outside these categories.
+
+Of the 95 cells with a unique candidate for the synthetic word, 77 have no
+other damaged word and 18 also contain damaged English terms. GPT repairs
+58 and 16 whole cells, respectively. In 57 of the 77 cases, no other cell in
+the same 20-row input contains the intact word as a token or the complete answer.
+GPT edits 42 of those cells and repairs all 42.
 
 \begingroup\small\setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{.21\textwidth}>{\raggedright\arraybackslash}p{.40\textwidth}>{\raggedright\arraybackslash}p{.33\textwidth}@{}}
@@ -390,7 +529,7 @@ Error type & Evidence in the main input & Additional evidence or target conventi
 \bottomrule\endlastfoot
 Hospital names and locations & R2 when another visible value or an observed word pattern constrains the typo; otherwise the exact replacement may remain R3 & Same-entity records or labels may supply the value. Word knowledge is distinct from a candidate shown in the chunk. \\
 Hospital numeric identity fields & Remaining digits constrain a corruption, but may not determine the missing digit & A visible matching value can help; random replacement numbers cannot be recovered from the real hospital's mapping. \\
-Hospital syllable names & Names in the chunk expose a restricted pattern & Unique restoration under the constructor's inventory is an analysis-side R2 check, not an explicitly supplied cleaner resource. \\
+Hospital syllable names & Names in the chunk expose a restricted pattern & For R2, the evaluator enumerates candidate words using the 24 syllables. The cleaner receives no list. \\
 Movies identifiers & A real slug can identify a familiar film; a fictitious slug does not determine a random reference ID (R3) & A mapping, retrieved value, labeled example or repeated record is needed for exact recovery. \\
 Movies years & The range retains finite candidates (R2) & The middle rule is useful but not always correct; the target-source choice is not specified by the zero-shot prompt. \\
 Movies titles and credits & Retained tokens, names in other columns or visible candidates can constrain edits (R2) & Omitted names and source-specific lists may still require absent values (R3). \\
@@ -432,7 +571,7 @@ Table~\ref{report-table-5-1} lists the inputs, commands and outputs for each ana
 
 \subsection{Public offline entry}
 
-Use the dependencies in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/environment/requirements.txt}{\nolinkurl{environment/requirements.txt}}. From the repository root, with a new output path:
+Use the dependencies in \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/environment/requirements.txt}{\nolinkurl{environment/requirements.txt}}. From the root of the \href{https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188}{CoRe-Benchmark checkout}, choose a new output path and run:
 
 \begin{quote}
 \begin{Verbatim}[fontsize=\footnotesize,fontfamily=cmtt,formatcom={\fontencoding{OT1}\selectfont\def\textasciigrave{\char18}\def\textquotesingle{\char13}}]
@@ -444,6 +583,28 @@ python3 tools/review_diagnostics.py
 \end{quote}
 
 The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/scripts/verify.sh}{\nolinkurl{scripts/verify.sh}} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/scripts/reproduce.sh}{\nolinkurl{scripts/reproduce.sh}} wrappers use the selected {\ttfamily\small PYTHON} interpreter. Offline replay requires no GPU, model key or network. It regenerates the condition contrasts, continuation summaries, conflict rates and Rayyan checks, including intervals and multiplicity corrections.
+
+\textbf{Reproducing the paired comparisons.}
+From the extracted \href{https://github.com/hinsonver/CoRe-KDD2027/raw/refs/heads/main/paper/CoRe-cleaner-intake.zip}{\textsc{CoRe} diagnostic tools},
+use \texttt{REPO} for the \href{https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188}{CoRe checkout}
+containing \nolinkurl{MANIFEST.sha256} and \texttt{MOVIES} for the separately extracted
+\href{https://github.com/hinsonver/CoRe-Benchmark/releases/download/v0.2.0-review-private-20261026/CoRe-submission-VE-M01-M05-historical.zip}{Movies archive}
+containing \nolinkurl{BUNDLE.json}.
+
+\begin{Verbatim}[fontsize=\small]
+python3 verify_derived.py --archive REPO --movies MOVIES
+python3 verify_joint.py --archive MOVIES
+\end{Verbatim}
+
+The first command reports the same-cell comparisons in Section~6.4 (\texttt{cells}),
+the city and name counts in Section~2.6 and the Hospital categories in Section~4.1
+(\texttt{support}), and the two-field scores and group omissions in Section~2.6
+(\texttt{joint}). For example, under \texttt{support.beers}, select a model and
+\verb+real|3|standard+ for city rewrites with three rows per brewery.
+The second command breaks down the gains and losses underlying Table~21 by title and
+director. For a new cleaner, \texttt{python3 score\_joint.py example/joint/pair.json}
+compares a list of edits with a repaired table. Appendix~F of the paper describes
+how to supply predictions for the same task.
 
 \subsection{Manuscript to evidence map}
 
@@ -485,7 +646,7 @@ For Table 5, \texttt{repair\_contrasts.py} selects contrasts from Tables 13 and 
 
 \subsection{Authorized historical movie validation}
 
-Readers supplying the exact historical inputs, replies and scoring code can use:
+The \href{https://github.com/hinsonver/CoRe-Benchmark/releases/download/v0.2.0-review-private-20261026/CoRe-submission-VE-M01-M05-historical.zip}{Movies archive} linked in Appendix F of the paper contains the historical inputs and replies. For Table~21, run \texttt{python3 score\_movies.py -{}-archive MOVIES} from the diagnostic tools directory. Section~\ref{report:conflict} gives the scoring rules. To rescore the direct-editing, aligned and conflict replies, including the director edits in Table~7, run the following from the CoRe checkout:
 
 \begin{quote}
 \begin{Verbatim}[fontsize=\footnotesize,fontfamily=cmtt,formatcom={\fontencoding{OT1}\selectfont\def\textasciigrave{\char18}\def\textquotesingle{\char13}}]
@@ -496,7 +657,7 @@ python3 tools/core.py validate-private \
 \end{Verbatim}
 \end{quote}
 
-The authorization record contains {\ttfamily\small purpose}, {\ttfamily\small rights\_\allowbreak{}basis}, a {\ttfamily\small scope} with {\ttfamily\small historical\_\allowbreak{}inputs} and {\ttfamily\small historical\_\allowbreak{}outputs}, and {\ttfamily\small redistribution: false}. The command checks 264 historical dependencies and 25 code files against the manifest before re-scoring saved direct-editing, aligned and conflict replies. The resulting witnesses must match the statistical core. Raw continuation scoring also requires the corresponding inputs. Historical re-scoring uses the archived records and replies, rather than new IMDb downloads or model calls.
+The authorization record contains {\ttfamily\small purpose}, {\ttfamily\small rights\_\allowbreak{}basis}, a {\ttfamily\small scope} with {\ttfamily\small historical\_\allowbreak{}inputs} and {\ttfamily\small historical\_\allowbreak{}outputs}, and {\ttfamily\small redistribution: false}. The command checks 264 historical dependencies and 25 code files against the manifest. The resulting counts must match the statistical core. For row continuation, this command uses saved summaries. Historical re-scoring uses the archived records and replies, rather than new IMDb downloads or model calls.
 
 \subsection{Re-scoring, replay and missing records}
 
@@ -533,9 +694,7 @@ aligned/whole-table matrix, acceptance checks and Rayyan field-check display.
 
 The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/figures/fig1_decomposition.pdf}{overview plot} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig1_decomposition.csv}{plotted CSV} give DeepSeek-V4-Pro's four-condition repair F1 on Hospital/Movies identity columns and all Beers columns. Whiskers give 95\% cluster intervals. O/W/S are paired; F uses fresh real records. Beers F is descriptive and has no interval.
 
-Table 4 reports repairs of Movies identifiers and release years. Figure 1 compares year selection with a fixed rule and separately counts changes to assigned directors.
-Figure 3 shows the year-choice distribution; the middle-year rule matches 167/190 references
-and was not supplied to the zero-shot cleaner.
+In the paper, Table 4 reports identifier and year repairs. Figure 1 compares year selection with a fixed rule and counts rewrites to the actual director. The middle year is correct for 167 of 190 films in O, W and S (Table 11). Figure 3 shows DeepSeek's choices.
 
 \subsection{Hospital row across four conditions}
 
@@ -596,8 +755,16 @@ Reproducibility & 18 & Every table rebuilt byte for byte under two hash seeds. \
 The checks follow each family's fresh-source design: Hospital F uses newer rows largely about the same institutions. The tables pass 505/506 checks. Hospital W at seed 0 has a maximum error-strength difference of 10.5 percentage points, exceeding the eight-point tolerance by 2.5 points. Seeds 1 and 2 pass, with all error positions unchanged. \hyperlink{companion-1}{Construction and acceptance (Section~\ref{report-1})} gives the thresholds; \hyperlink{companion-7}{Sensitivity checks (Section~\ref{report-7})} gives the passing-seed contrasts.
 
 \subsection{Aligned and whole-table repair}
+\hypertarget{companion-6.4}{}
 
-Identity-column repair F1 is shown below in full and in Table 6 of the paper. Aligned methods receive the same chunks, 20 labeled tuples and error positions. Baran is the mean of three runs; whole-table Baran uses perfect detection. TabClean uses DeepSeek-V4-Pro with development rows excluded.
+Table~\ref{report-table-6-3} reports identity-column repair F1 under the input settings in
+Table 6 of the paper. In the aligned setting, DeepSeek and Baran receive the same chunks,
+20 labeled examples and error locations. Among the 980 test rows, Hospital, Movies
+and Beers retain 208 of 219, 317 of 379 and 112 of 127 identity errors, respectively,
+in each of O, W and S. In F the corresponding test counts are 208, 309 and 115.
+We average Baran's F1 over three runs.
+The whole-table results in this table use known error locations for Baran and exclude
+the 150 development rows for TabClean.
 
 \ensuretablespace{192pt}
 \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
@@ -633,6 +800,127 @@ Figure 4 in the paper displays Hospital/Movies zero-shot and aligned results fro
 
 Whole-table Baran and TabClean combine high scores with little change under renaming on Hospital and Beers. Movies has a different profile: whole-table Baran remains at 0.25--0.27, while TabClean is at 0.00--0.03. The latter's small variation accompanies almost no identity repairs, rather than successful recovery across names. Aligned Baran also remains at zero on Movies.
 
+\ensuretablespace{200pt}
+\textbf{What happens to errors left untouched?}
+For each table, we restrict both DeepSeek runs to the same 980 test rows at seed 0.
+We select identity-column errors that DeepSeek leaves unchanged without labels.
+The last three columns show what it does at those positions when given the
+error locations and 20 corrected examples. The rows above the rule refer to W.
+Below the rule we hold the cells fixed across O, W and S by selecting errors
+that none of the three zero-shot runs edits.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & Zero-shot & \multicolumn{3}{c}{With locations and examples}\\
+\cmidrule(lr){4-6}
+Table & Field & Unchanged & Repaired & Wrong value & Unchanged\\
+\midrule
+Beers W & City & 104 & 104 & 0 & 0\\
+Movies W & Title & 11 & 0 & 0 & 11\\
+ & Writer & 100 & 9 & 46 & 45\\
+ & Director & 21 & 8 & 10 & 3\\
+ & All except ID & 132 & 17 & 56 & 59\\
+\midrule
+Beers O, W, S & City (each table) & 72 & 72 & 0 & 0\\
+Movies O & Writer and director & 104 & 41 & 42 & 21\\
+Movies W & Writer and director & 104 & 12 & 45 & 47\\
+Movies S & Writer and director & 104 & 11 & 48 & 45\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Of the 132 errors in Movies W, 121 concern credits. The 56 wrong replacements
+in these two columns occur in 29 of 50 replies. Omitting one paired group at
+a time leaves 50--56 wrong replacements and 14--17 repairs. For directors alone,
+eight of the 18 replacements are correct, and the two counts can tie
+after one omission. The difference is largest for writers: only nine of 55
+replacements are correct.
+
+The intersection covers 66 breweries and 94 films. It describes errors selected
+by the three zero-shot outputs. In particular, DeepSeek repairs 41 credits
+on O and 12 on W at the same positions. The run
+with locations and examples also changes the instructions and the rows shown
+together, so the comparison concerns the two input settings as a whole.
+
+\ensuretablespace{194pt}
+\textbf{Hospitals represented in the labeled examples.}
+For a descriptive breakdown of DeepSeek's archived replies in the aligned setting,
+we group the 208 identity errors in the 980 Hospital test rows as follows.
+In 27 cells the provider number itself needs correction.
+For each of the other 181 cells, we look up the input provider number in the
+20 corrected examples. In 79 cases a record for that provider gives the
+reference value in the same column. The other 102 errors concern hospitals
+absent from the examples. The same cells belong to each group in O, W and S.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+DeepSeek-V4-Pro, aligned & O & W & S \\
+\midrule
+Same hospital in the examples & 79/79 & 79/79 & 79/79 \\
+Hospital absent from the examples & 98/102 & 69/102 & 60/102 \\
+Error in the provider number & 24/27 & 11/27 & 15/27 \\
+\midrule
+Correct repairs / identity errors & 201/208 & 159/208 & 154/208 \\
+Edits at these errors & 208 & 208 & 204 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On S, DeepSeek makes 38 incorrect replacements and leaves four cells unchanged
+among the 102 errors in the second group. Across all 208 errors, its repair F1
+is $2(154)/(208+204)=0.748$. We compare the same cells across tables within
+each group. The first two groups differ in the hospitals and the mix of columns
+they cover.
+
+\ensuretablespace{194pt}
+\textbf{Error locations predicted by Raha.}
+We also run Baran on the full table with error locations supplied by Raha.
+We disable Raha's knowledge-base detector and Baran's Wikipedia revision models.
+The entries below give identity-column repair F1 for each run and the mean
+of the three scores. We use construction seed 0 throughout.
+
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dataset & Condition & Run 1 & Run 2 & Run 3 & Mean \\
+\midrule
+Hospital & O & 0.360 & 0.491 & 0.578 & 0.476 \\
+         & W & 0.674 & 0.553 & 0.550 & 0.592 \\
+         & S & 0.508 & 0.479 & 0.674 & 0.554 \\
+\midrule
+Movies   & O & 0.235 & 0.203 & 0.223 & 0.220 \\
+         & W & 0.228 & 0.224 & 0.220 & 0.224 \\
+         & S & 0.232 & 0.205 & 0.235 & 0.224 \\
+\midrule
+Beers    & O & 0.914 & 0.959 & 0.972 & 0.948 \\
+         & W & 0.996 & 0.252 & 0.984 & 0.744 \\
+         & S & 1.000 & 1.000 & 0.960 & 0.987 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The largest variation occurs on Beers W. In the second run, Baran edits
+119 of the 127 erroneous city fields but corrects only 31. Of the 96 errors
+that remain, 88 receive a wrong value and eight are left unchanged.
+
+\textbf{Reproducing the counts.}
+For errors left untouched, use \texttt{verify\_derived.py} (Section~5.1).
+Under \texttt{cells}, \texttt{direct\_U} gives the results for a single table
+(e.g., \texttt{movies.W.Creator} for writing credits) and \texttt{common\_U}
+restricts the comparison to the intersection.
+For the hospital examples and the Raha and Baran runs, proceed as follows.
+In the \href{https://github.com/hinsonver/CoRe-KDD2027/raw/refs/heads/main/paper/CoRe-cleaner-intake.zip}{diagnostic tools},
+run \texttt{python3 verify\_controls.py -{}-archive REPO}, where \texttt{REPO} is the
+\href{https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188}{archived checkout}.
+The script reads the Hospital examples and replies from \nolinkurl{artifacts/raw_outputs/aligned/}
+and the Hospital and Beers run counts from \nolinkurl{artifacts/raw_outputs/e5/}
+(seeds 0, 1 and 2, in that order). For Movies, add \texttt{-{}-movies DIR}.
+Use the directory containing \nolinkurl{BUNDLE.json} in the
+\href{https://github.com/hinsonver/CoRe-Benchmark/releases/download/v0.2.0-review-private-20261026/CoRe-submission-VE-M01-M05-historical.zip}{Movies archive}.
+
 \subsection{Rayyan field-check display}
 
 Table 20 in the paper reports population, sample and title-match counts with reference-failure and dirty-pass fractions. The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/figures/fig5_rayyan.pdf}{field-check plot} shows these fractions among matched cells. The \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/paper/latex/tables/rayyan.tex}{count table}, \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig5_rayyan.csv}{count CSV} and \href{https://github.com/hinsonver/CoRe-Benchmark/blob/main/results/figures/fig5_rayyan_display.csv}{display CSV} provide their numerical values. The changed-words dirty check is unassessed, not zero.
@@ -659,7 +947,7 @@ Figures~\ref{report-fig-fig1_decomposition}--\ref{report-fig-fig5_rayyan} show t
 \end{figure}
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{../manuscript/figures/fig2_year_range.pdf}
-\caption{Movies year candidates and repairs. Taking the middle candidate matches 167/190 references; the cleaner was not supplied this rule.}
+\caption{Movies year choices. The middle year is correct for 167 of 190 films in O, W and S. The prompt does not specify this rule.}
 \label{report-fig-fig2_year_range}
 \end{figure}
 \begin{figure}[!htbp]\centering
@@ -828,7 +1116,7 @@ W & 768 & 170 & 117 & 53 & 24 & 8 & 21 & 736 \\
 S & 768 & 313 & 190 & 123 & 90 & 16 & 17 & 662 \\
 \end{longtable}\endgroup
 
-All listed proposals have valid row and column addresses. No-op proposals equal the dirty value under the scorer's case/whitespace normalization and do not count as edits. Repeated proposals retain the last effective edit; a later no-op does not erase it.
+All listed proposals have valid row and column addresses. No-op proposals equal the dirty value under the scorer's case/whitespace normalization and do not count as edits. For direct editing, the scorer discards no-ops before retaining the last edit to each cell. A later no-op therefore does not erase an earlier edit.
 
 The 90 S repairs occur in seven chunks: 2 (18 repairs), 15 (18), 21 (8), 31 (15), 41 (15), 48 (1), and 50 (15). O repairs occur in two chunks, W repairs in five and F repairs in three.
 
@@ -1020,8 +1308,7 @@ hash-bound historical inputs; every archived chunk count is reproduced.
 \clearpage
 \subsection{Year choices within reference groups}\label{report-year-groups}
 
-Of Movies' 190 year ranges, 167 have the middle candidate as their reference, 22 have the
-first and one the last. Table~\ref{report-year-reference-groups} separates the middle-reference
+The 190 year ranges in O, W and S share the same reference years. The middle candidate is correct for 167 films, the first for 22 and the last for one. Table~\ref{report-year-reference-groups} separates the middle-reference
 cases from the other 23. DeepSeek-V4-Pro repairs 155/167 middle-reference cases on O,
 compared with 19/167 on W and 17/167 on S. On the other cases it repairs 18/23, 16/23 and
 8/23, respectively. In the paired O--W replies, 108 of the 160 middle-year choices on O
@@ -1056,4 +1343,157 @@ The diagnostic entry is {\ttfamily\small supplements/\allowbreak{}dependence-and
 the archived inputs and replies, with historical movie members checked against
 \texttt{CORE\_SOURCES.json}. It exports the incidence, omission and paired-year tables without
 model calls or new interval estimates.
+\clearpage
+\subsection{How the county reference affects Hospital scores}\label{report-county}
+
+The \href{https://www.alabamapublichealth.gov/ascr/assets/completeinformationbycounty.pdf\#page=3}{Alabama Department of Public Health's county directory}
+lists Helen Keller Hospital in Colbert County. The Hospital reference gives Jefferson
+for all 25 records of this provider (\texttt{10019}). The input already reads Jefferson in
+22 of these cells and contains a misspelling of Jefferson in the other three.
+As a result, a cleaner that supplies Colbert can incur a penalty even when the
+input agrees with the reference.
+
+For comparisons on Hospital, we recommend scoring each cleaner on the same test rows
+without these 25 county cells, and reporting the full score alongside it. We retain all
+other fields in those rows. The corresponding cells in W and S contain fictitious names;
+we omit them at the same positions to keep the comparison paired. The number of identity
+errors falls from 219 to 216, and the number over all columns from 509 to 506.
+F contains different records.
+
+\begingroup\small
+\begin{longtable}{@{}lrrrrrr@{}}
+\caption{Hospital identity-column repair F1 at seed 0. Each pair gives the score on all
+identity cells (Full) and after omitting the 25 county cells (Omit).}
+\label{report-county-scores}\\
+\toprule
+& \multicolumn{2}{c}{Original (O)} & \multicolumn{2}{c}{Words (W)} &
+\multicolumn{2}{c}{Syllables (S)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Model & Full & Omit & Full & Omit & Full & Omit\\
+\midrule
+DeepSeek-V4-Pro & 0.8787 & 0.8770 & 0.4988 & 0.4951 & 0.1595 & 0.1609 \\
+Qwen3.8-Max & 0.8973 & 0.9167 & 0.5459 & 0.5429 & 0.2139 & 0.2105 \\
+GLM-5.3 & 0.7813 & 0.8009 & 0.5519 & 0.5489 & 0.1866 & 0.1882 \\
+GPT-6.1-Sol & 0.9368 & 0.9815 & 0.7059 & 0.7006 & 0.6173 & 0.6144 \\
+Qwen2.5-7B & 0.2222 & 0.2243 & 0.0728 & 0.0736 & 0.0233 & 0.0235 \\
+Llama-3.1-8B & 0.3061 & 0.3110 & 0.0225 & 0.0226 & 0.0043 & 0.0043 \\
+Qwen2.5-14B & 0.4370 & 0.4334 & 0.1872 & 0.1838 & 0.0383 & 0.0387 \\
+Qwen2.5-32B & 0.5499 & 0.5481 & 0.3134 & 0.3073 & 0.0305 & 0.0307 \\
+\bottomrule
+\end{longtable}\endgroup
+
+GPT-6.1-Sol shows the largest change on O (Table~\ref{report-county-scores}).
+It supplies Colbert in 21 cells that already match the reference and restores
+Jefferson in the three misspelled cells. Omitting these cells removes 24 of
+240 edits and three of 215 credited repairs. Repair F1 rises from
+$2(215)/(219+240)=0.9368$ to $2(212)/(216+216)=0.9815$.
+
+All eight models still achieve higher repair F1 on O than on W and on W than on S
+at each of the three construction seeds. The order of the models can change.
+On S at seed 1, Qwen2.5-14B scores 0.0625 and Qwen2.5-32B scores 0.0580.
+After exclusion, the respective scores are 0.0580 and 0.0588.
+For detection on O, DeepSeek-V4-Pro scores above Qwen3.8-Max, GLM-5.3 and
+GPT-6.1-Sol before exclusion and below all three afterwards (0.9977 vs.\ 1).
+
+\textbf{Aligned comparison.} After setting aside the 20 labeled records, the three
+county errors remain among the 208 identity errors. Omitting them leaves 205.
+DeepSeek-V4-Pro scores 0.976, 0.761 and 0.749 on O, W and S, respectively,
+compared with 0.291, 0.275 and 0.281 for Baran (three-run means).
+For whole-table Baran, the archive contains correction lists for Hospital W and S
+but only aggregate counts for O. We therefore cannot compute the corresponding
+O$-$W and O$-$S differences after excluding the county cells.
+
+\textbf{TabClean.} Only 24 of the 25 records belong to the 850 test rows. On O, W and S,
+TabClean leaves the same 21 matching county cells intact and repairs the same three
+misspellings. Exclusion leaves 420 of 423 errors. The repair counts fall from 375 to 372
+on O and from 369 to 366 on W. The number repaired on both tables falls from 346 to
+343, leaving the same 29 losses and 23 gains (Table~\ref{report-peer-transitions}).
+
+\textbf{Reproduction.} From the diagnostic tools directory, run
+\texttt{python3 verify\_county.py -{}-archive REPO}, where \texttt{REPO} is the
+\href{https://github.com/hinsonver/CoRe-Benchmark/tree/e6534139f5c6c27f5d5e02ea3ae391e86704e188}{archived checkout}.
+For a new output, set \texttt{mask} to \texttt{hospital\_county} under \texttt{diagnostics} (Appendix~F
+of the paper). The tools check the input tables and seed, then exclude only the
+specified cells on test rows. The exclusion changes neither the input nor the output.
+The intervals and significance tests in the paper refer to the full scoring sets.
+\clearpage
+\subsection{Repeated values in Hospital and location repairs in Beers}\label{report-evidence-outcomes}
+\hypertarget{companion-7.12}{}
+
+\textbf{Hospital.} For each error on a test row, we look for the reference value in the same
+column of another dirty test row with the same provider number. We use the provider
+number in the input and set aside errors in that field and other errors on rows with an
+incorrect number. The search covers TabClean's 850 test rows. For the zero-shot runs,
+only rows in the same chunk are visible. For example, all 33 city errors in each of O,
+W and S have a match among the 1,000 rows, but none has one in its 20-row input.
+
+\begingroup\small
+\begin{longtable}{@{}lrrrrrrr@{}}
+\caption{TabClean on Hospital W at seed 0, including the county cells. U, X and R count
+unchanged errors, wrong replacements and repairs on W. A loss is a repair on O but
+not W; a gain is a repair on W but not O. Both columns are grouped by the input on W.}
+\label{report-peer-transitions}\\
+\toprule
+Evidence on W & Errors & U & X & R & Repaired on both & Lost & Gained\\
+\midrule
+Match in another row & 295 & 26 & 13 & 256 & 251 & 28 & 5\\
+No match & 97 & 13 & 0 & 84 & 67 & 0 & 17\\
+Error in provider number & 24 & 0 & 0 & 24 & 24 & 0 & 0\\
+Other error on such a row & 7 & 2 & 0 & 5 & 4 & 1 & 1\\
+\midrule
+Total & 423 & 41 & 13 & 369 & 346 & 29 & 23\\
+\bottomrule
+\end{longtable}\endgroup
+
+For 28 of the 29 losses, a matching value occurs on both tables
+(Table~\ref{report-peer-transitions}). The eight address errors illustrate two uses of these
+matches. On W, the program leaves five addresses untouched and replaces three
+incorrectly. A check against other records can suggest a repair for the first five
+and flag the proposed value for the other three. For 17 of the 23 gains, neither
+table supplies a match: ten are sample sizes and seven are measure codes.
+
+A single occurrence suffices for a match. The majority check in Section~8.2 of the paper
+flags an edit only if more than half of the other dirty test rows with the same input
+provider number give the same alternative value. Among the 358 edits outside the
+provider number column on W, 227 agree with a strict majority and 15 conflict with
+one. The remaining 112 edits with no majority and four with no other row go unflagged.
+
+For Table~\ref{report-peer-transitions}, run \texttt{verify\_hospital.py} with \texttt{-{}-paired} as in Appendix~F of the paper.
+In the resulting JSON file, group the errors in \texttt{pairs.program.O-W.cells} by
+\texttt{right.peers.support} and compare \texttt{left.state} with \texttt{right.state}.
+Use both support fields to check whether the match occurs on both tables.
+
+\textbf{Beers.} In each of 127 records, the city field contains a city followed by a
+state abbreviation and the state field is empty. Counting city repairs alone favors
+Llama-3.1-8B over DeepSeek-V4-Pro on O (23 vs.\ 20). Requiring both fields to be
+correct in the same record favors DeepSeek-V4-Pro (17 vs.\ 14).
+Qwen2.5-14B repairs 13 cities and 54 states, but never in the same record.
+
+\begingroup\small\setlength{\tabcolsep}{5.3pt}
+\begin{longtable}{@{}lrrrrrrrrr@{}}
+\caption{Location repairs in the zero-shot runs on Beers. Each column counts records
+out of the same 127. The \emph{Both} columns count rows with both fields correct.}
+\label{report-location-repairs}\\
+\toprule
+& \multicolumn{3}{c}{Original (O)} & \multicolumn{3}{c}{Words (W)} & \multicolumn{3}{c}{Syllables (S)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Model & City & State & Both & City & State & Both & City & State & Both\\
+\midrule
+DeepSeek-V4-Pro & 20 & 102 & 17 & 8 & 110 & 8 & 22 & 103 & 22 \\
+Qwen3.8-Max & 122 & 122 & 122 & 108 & 118 & 108 & 82 & 100 & 82 \\
+GLM-5.3 & 120 & 126 & 120 & 116 & 124 & 116 & 117 & 123 & 117 \\
+GPT-6.1-Sol & 127 & 127 & 127 & 127 & 127 & 127 & 127 & 127 & 127 \\
+Qwen2.5-7B & 0 & 46 & 0 & 4 & 59 & 1 & 5 & 59 & 0 \\
+Llama-3.1-8B & 23 & 43 & 14 & 14 & 48 & 12 & 17 & 50 & 14 \\
+Qwen2.5-14B & 13 & 54 & 0 & 15 & 58 & 9 & 20 & 54 & 9 \\
+Qwen2.5-32B & 2 & 105 & 2 & 3 & 100 & 1 & 10 & 91 & 7 \\
+\bottomrule
+\end{longtable}\endgroup
+
+In 11 of the 24 model--table combinations, fewer records have both fields correct
+than have the city correct (Table~\ref{report-location-repairs}). To obtain these counts
+for a single output on O, pass \verb|{"condition":"O","rules":{"beers":true}}|
+in the configuration file for \texttt{-{}-diagnostics}. The \texttt{both} field under
+\texttt{diagnostics.city\_state} counts rows in which both repairs succeed. Only rows
+with both cells scored enter this comparison.
 \end{document}

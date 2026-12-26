@@ -8,17 +8,23 @@ CoRe compares how a cleaner handles the same errors when identifying values chan
 
 ## Try your own cleaner
 
-From the repository root, use Python 3.11. The examples require only the standard library. No account, API key or GPU is needed for offline replay.
+Run these four examples from the repository root with Python 3.11. They use only the standard library and the bundled sample data. If you downloaded just the [ZIP](paper/CoRe-cleaner-intake.zip), unpack it and run the same commands from the extracted directory without the `cleaner-intake/` prefixes.
 
 ```sh
 python3 -B cleaner-intake/pair.py cleaner-intake/example/pair.json
-python3 -B cleaner-intake/score_city.py --targets cleaner-intake/example/city-targets.json --known cleaner-intake/example/city-known.json --edits cleaner-intake/example/city-edits.json
-python3 -B -m unittest discover -s cleaner-intake
+python3 -B cleaner-intake/pair.py cleaner-intake/example/pair-views.json
+python3 -B cleaner-intake/pair.py cleaner-intake/example/years/pair.json
+python3 -B cleaner-intake/score_joint.py cleaner-intake/example/joint/pair.json
 ```
 
-The first example repairs one of three errors on each side, but **not the same error** (`all.lost = 1`, `all.gained = 1`). The second counts one rewrite among two known entities. Two tests use the Hospital archive and one uses the Movies archive. They skip unless you supply the respective archive below.
+| Example in Appendix F | What to look for |
+| --- | --- |
+| [Compare the same cells](cleaner-intake/README.md#compare-the-same-errors-across-two-conditions) | Each output repairs one of three errors. One repair is lost and another gained. |
+| [Exclude disputed cells](cleaner-intake/README.md#score-with-and-without-disputed-cells) | The excluded cell accounts for the gain. The filtered comparison still has one loss. |
+| [Trace a year choice](cleaner-intake/README.md#follow-a-change-in-the-selected-year) | The candidates stay the same. On row 0 the selection moves from the second year to the first. |
+| [Check two fields together](cleaner-intake/README.md#score-your-own-title-and-director-outputs) | Both outputs correct two titles. The first keeps the assigned director in one of those records, the second in both. |
 
-Adapt [pair.json](cleaner-intake/example/pair.json). For each side supply the dirty and reference CSVs, a stable record key, and either a JSON edit list or a repaired CSV. Declare the varying columns, exclusions, row correspondence and information available to the cleaner. Use [score.py](cleaner-intake/score.py) for a single table. Only pair corresponding records under the same evaluation conditions. Fresh records (F) have no cellwise alignment with the original (O).
+For one output, use [score.py](cleaner-intake/score.py) with the dirty and reference CSVs, a stable key, and either an edit list or a repaired CSV. To compare two conditions for **one cleaner**, adapt [pair.json](cleaner-intake/example/pair.json). Keep the records, error positions and information available to the cleaner aligned. Score fresh records (F) separately. Use [score_city.py](cleaner-intake/README.md#a-separate-check-preserving-an-assigned-city) for the assigned-city task.
 
 ### Score a cleaner on Hospital
 
@@ -37,6 +43,8 @@ To evaluate your own cleaner, give it each `dirty.csv` separately. Keep `index` 
 2. Set `cleaner` and `information` on both sides to the method and inputs you used. Keep the seven identity columns and their allowed changes as specified. If you held out rows, supply the same excluded keys on both sides and describe the cohort.
 3. Run `python3 -B cleaner-intake/pair.py examples/hospital/my-pair.json --report build/hospital-result.json`. Use a new output name for each run. Inspect `all.lost`, `all.gained` and `fields` for changes by column.
 
+For new comparisons, report both scores and rank cleaners on common test rows after excluding the disputed county cells. The [Hospital mask](cleaner-intake/README.md#score-with-and-without-disputed-cells) removes cells, not rows. On all 1,000 rows it excludes 25 cells and reduces the error count from 509 to 506. On TabClean’s test rows it excludes 24 and reduces the count from 423 to 420. Table 8 reports the unfiltered scores. For the available matching rows and the Beers city/state check, see [evidence groups](cleaner-intake/README.md#group-errors-by-the-available-evidence).
+
 For the corresponding Beers comparison, start with [beers_orig](artifacts/raw_outputs/e4/inputs/beers_orig/) (1,000 rows, key `id`) and [beers_surrogatewords](artifacts/raw_outputs/e4/inputs/beers_surrogatewords/). The 2,410-row source table in `data/final/beers/` is not the evaluation sample.
 
 ## Reproduce the paper
@@ -45,10 +53,12 @@ For the corresponding Beers comparison, start with [beers_orig](artifacts/raw_ou
 | --- | --- |
 | Figs. 1–3, Tables 1–4, 9–12 | [Benchmark tables](data/final/), [construction code](code/src/), [year counts and transitions](manuscript/figure_sources/evidence/), Report §§1, 4 and Table S18. Fig. 2 and Tables 1–3, 9 and 12 are examples or definitions in the paper. |
 | Figs. 4–6, Tables 5–7, 13–16 | [Cluster inference](tools/replay_cluster_statistics.py), [screening](tools/check_screening.py), [reported tables](manuscript/tables/) and [plot data](results/figures/). The 980-row aligned comparison supplies error locations. Zero-shot evaluation scores all 1,000 rows. |
-| Fig. 7, Table 8 | [Paired outcomes and count summary](data/diagnostics/), or rescore the saved Hospital outputs as below. The two cleaners see different records and have different denominators. |
+| Fig. 7, Table 8 and §8.2 | [Paired outcomes](data/diagnostics/) and [Hospital replay](#re-score-the-saved-hospital-outputs). DeepSeek is scored on 1,000 rows and TabClean on 850. See Report §§7.11–7.12 for the county exclusions and matching values in other rows. |
 | Figs. 8–10, Tables 17–19 | [Paper figures](manuscript/figures/), [seed ranges](manuscript/tables/seeds.tex), [decoding counts](manuscript/tables/decoding.tex) and [continuation counts](results/derived/uniform_continuation.json). Report §§5–7 detail the underlying experiments. |
 | Table 20 and §7 | [Rayyan replay](tools/check_rayyan.py): saved field judgments and a separate recount of TabClean cell outcomes. |
-| Table 21 and §6 | [Title and director scoring](#re-score-titles-and-directors-on-movies) on the same 57 films under both prompts. |
+| Table 21 and §§6, 8.3 | [Replay the two prompts](#re-score-titles-and-directors-on-movies) on 57 films or [score a new cleaner](cleaner-intake/README.md#prepare-the-movies-task). Count a joint success only when both requirements hold on the same record. |
+| Table 6 and §5.4 | [Check the aligned examples](cleaner-intake/verify_controls.py) against Report §6.4. Whole-table results use a different information setting. |
+| Table 14 and §5.3 | Compare City alone with [City and State together](cleaner-intake/README.md#group-errors-by-the-available-evidence) in Report Table S21. The joint counts cover O, W and S. |
 
 The [figure files](manuscript/figures/) retain descriptive names from the underlying analyses. Use the paper number in the first column to find the corresponding plot and counts.
 
@@ -97,10 +107,14 @@ git clone --no-checkout https://github.com/hinsonver/CoRe-Benchmark.git ../CoRe-
 git -C ../CoRe-Benchmark checkout --detach e6534139f5c6c27f5d5e02ea3ae391e86704e188
 export CORE_TEST_ARCHIVE="$PWD/../CoRe-Benchmark"
 python3 -B cleaner-intake/verify_hospital.py --archive "$CORE_TEST_ARCHIVE" --paired --report hospital-pairs.json
+python3 -B cleaner-intake/verify_county.py --archive "$CORE_TEST_ARCHIVE"
+python3 -B cleaner-intake/verify_controls.py --archive "$CORE_TEST_ARCHIVE"
 python3 -B -m unittest discover -s cleaner-intake
 ```
 
 The adapter verifies the input manifest and file hashes. In `pairs.program.O-W.all`, 346 cells are repaired on both sides. Of the 29 losses, 16 are left alone and 13 get a wrong value. The 23 gains are 15 sample sizes and eight measure codes. On W, 382 edits yield 369 correct repairs. Fifteen edits disagree with a strict majority; two of them are correct. See [the paired outcomes](data/diagnostics/paired.csv) for the table of states (U: untouched, X: wrong replacement, R: repaired).
+
+For Report Table S19, `verify_county.py` scores the same outputs with and without the disputed cells. For Table S20, group `pairs.program.O-W.cells` by `right.peers.support` and compare the left and right states. A matching value in one other row suffices for this count. The review rule in §8.2 requires a strict majority of the other rows for the same provider.
 
 ### Re-score titles and directors on Movies
 
@@ -112,7 +126,16 @@ python3 -B cleaner-intake/score_movies.py --archive "$CORE_MOVIES_ARCHIVE"
 python3 -B -m unittest discover -s cleaner-intake
 ```
 
-For Table 21, `title` counts restored titles and `joint` counts those restorations that also preserve the assigned director on the same row. For DeepSeek, the standard prompt yields 52 restorations and 10 joint successes; the table-evidence prompt yields 41 and 23. Seven films meet both criteria under both prompts. See the [scoring rules](cleaner-intake/README.md#optional-replay-title-and-director-outcomes-on-movies) for how the scorer handles missing edits. Set both archive variables to run all 33 tests.
+For Table 21, `title` counts restored titles and `joint` counts those restorations that also preserve the assigned director on the same row. For DeepSeek, the standard prompt yields 52 restorations and 10 joint successes; the table-evidence prompt yields 41 and 23. Seven films meet both criteria under both prompts. See the [scoring rules](cleaner-intake/README.md#optional-replay-title-and-director-outcomes-on-movies) for how the scorer handles missing edits.
+
+For the record-level comparison and the two-field F1 calculation, run the following from the repository root with both archive paths defined:
+
+```sh
+python3 -B cleaner-intake/verify_joint.py --archive "$CORE_MOVIES_ARCHIVE"
+python3 -B cleaner-intake/verify_derived.py --archive "$CORE_TEST_ARCHIVE" --movies "$CORE_MOVIES_ARCHIVE"
+```
+
+The first command breaks down gains and losses in Table 21. The [second](cleaner-intake/README.md#compare-the-archived-cleaning-decisions) reports changes on the same cells, available evidence and prompt comparisons, including the 19 leave-one-group-out comparisons in §8.3. To run the toolkit tests, use `python3 -B -m unittest discover -s cleaner-intake`. Tests that require an archive skip when its path is unset.
 
 ## Data and experiment access
 

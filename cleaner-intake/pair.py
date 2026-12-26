@@ -9,7 +9,7 @@ from score import metrics, prepare, read_csv
 
 DATA = {"key", "dirty", "reference", "edits", "repaired", "identity", "exclude"}
 META = {"condition", "kind", "cleaner", "cohort", "information"}
-OPTIONAL = {"visible", "entity", "candidates"}
+OPTIONAL = {"visible", "entity", "candidates", "diagnostics"}
 
 
 def _prepare(side):
@@ -20,7 +20,8 @@ def _prepare(side):
         raise ValueError("Unknown condition option: " + str(unknown))
     if any(not isinstance(side[x], str) or not side[x].strip() for x in META):
         raise ValueError("Condition metadata must be nonempty strings")
-    if side["kind"] not in ("original", "surrogate") or side["condition"].strip().lower() in ("fresh", "f"):
+    fresh = side["condition"].strip().lower() in ("fresh", "f", "f0", "f1", "f2")
+    if side["kind"] not in ("original", "surrogate") or fresh:
         raise ValueError("Only original and paired surrogate records can be compared")
     if len(side.keys() & {"repaired", "edits"}) != 1:
         raise ValueError("Each condition needs one output")
@@ -56,8 +57,8 @@ def _count(target, x, y):
         target["valid_by_transition"][x+y] += 1
 
 
-def _result(side, data):
-    return {**{k:side[k] for k in sorted(META)}, "key":side["key"], "scores":metrics(data)}
+def _result(side, data, omitted):
+    return {**{k:side[k] for k in sorted(META)}, "key":side["key"], "scores":metrics(data, omitted)}
 
 
 def compare(left, right, *, rows, columns, vary):
@@ -77,11 +78,37 @@ def compare(left, right, *, rows, columns, vary):
     if {colmap[c] for c in a.identity} != b.identity:
         raise ValueError("Different identity fields")
 
+    if ("diagnostics" in left) != ("diagnostics" in right):
+        raise ValueError("Specify diagnostics for both sides")
+    if "diagnostics" not in left:
+        peers = paired_peers(left, right, a, b, rowmap, colmap)
+        return _compare(left, right, a, b, rowmap, colmap, vary, peers)
+
+    from views import View
+    x = View(a, left["key"], left["diagnostics"], left)
+    y = View(b, right["key"], right["diagnostics"], right)
+    if {(rowmap[i], colmap[c]) for i,c in x.mask} != y.mask:
+        raise ValueError("Cell masks do not correspond under the supplied maps")
+    peers = paired_peers(x.inputs, y.inputs, a, b, rowmap, colmap)
+    result = _compare(left, right, a, b, rowmap, colmap, vary, peers, (x,y))
+    if x.mask:
+        result["filtered"] = _compare(left, right, a, b, rowmap, colmap, vary,
+                                      peers, (x,y), x.active, y.active)
+    return result
+
+
+def _compare(left, right, a, b, rowmap, colmap, vary, peers, views=None,
+             omit_a=frozenset(), omit_b=frozenset()):
     fields = {c:_counts() for c in sorted(a.columns)}
-    out = dict(left=_result(left,a), right=_result(right,b), vary=vary, cells=[], fields=fields,
+    out = dict(left=_result(left,a,omit_a), right=_result(right,b,omit_b), vary=vary, cells=[], fields=fields,
                all=_counts(), identity=_counts(), other=_counts())
-    pa, pb = paired_peers(left, right, a, b, rowmap, colmap)
-    ea, eb = Evidence(left,a,pa,out["left"]), Evidence(right,b,pb,out["right"])
+    pa, pb = peers
+    if views is None:
+        ea, eb = Evidence(left,a,pa,out["left"]), Evidence(right,b,pb,out["right"])
+    else:
+        ea, eb = views
+        ea.start(omit_a, pa, out["left"], paired=True)
+        eb.start(omit_b, pb, out["right"], paired=True)
     for i in sorted(rowmap):
         j = rowmap[i]
         for c in fields:
@@ -92,7 +119,7 @@ def compare(left, right, *, rows, columns, vary):
             changed = (a.dirty[i][c] != b.dirty[j][d] or a.gold[i][c] != b.gold[j][d])
             if changed and c not in vary:
                 raise ValueError(f"Changed invariant input at {i!r}, {c!r}")
-            if i in a.skip:
+            if i in a.skip or (i,c) in omit_a:
                 continue
             group = "identity" if c in a.identity else "other"
             for counts in (out["all"], out[group], fields[c]):
@@ -101,7 +128,11 @@ def compare(left, right, *, rows, columns, vary):
                 continue
             cell = dict(left=dict(key=i,column=c,state=x), right=dict(key=j,column=d,state=y),
                         input_changed=changed, group=group)
-            first, second = ea.annotate(cell["left"]), eb.annotate(cell["right"])
+            if views is None:
+                first, second = ea.annotate(cell["left"]), eb.annotate(cell["right"])
+            else:
+                first = ea.annotate(cell["left"], (x,y))
+                second = eb.annotate(cell["right"], (x,y))
             if first and second:
                 cell["same_candidates"] = first == second
             out["cells"].append(cell)

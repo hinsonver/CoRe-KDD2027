@@ -1,0 +1,12 @@
+{
+  "cleaner": "demo",
+  "cohort": "fixed",
+  "dirty": "input.csv",
+  "key": "row_id",
+  "targets": "targets.json",
+  "labels": "labels.json",
+  "outputs": [
+    {"label": "first", "edits": "left.json", "missing": [], "unusable": []},
+    {"label": "second", "repaired": "right.csv", "missing": [], "unusable": []}
+  ]
+}

@@ -3,9 +3,9 @@
   \label{tab:moviescols}
   \small
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+  \begin{tabularx}{\columnwidth}{@{}l*{4}{>{\centering\arraybackslash}X}@{}}
     \toprule
-    Column & O & F & W & S \\
+    \multicolumn{1}{@{}c}{Column} & O & F & W & S \\
     \midrule
     identifier & 78 / 190 & 75 / 190 & 0 / 190 & 0 / 190 \\
     title & 0 / 17 & 4 / 17 & 1 / 17 & 0 / 17 \\
@@ -18,5 +18,5 @@
     rating & 30 / 261 & 73 / 280 & 9 / 261 & 9 / 261 \\
     rating count & 2 / 768 & 26 / 1000 & 24 / 768 & 90 / 768 \\
     \bottomrule
-  \end{tabular*}
+  \end{tabularx}
 \end{table}

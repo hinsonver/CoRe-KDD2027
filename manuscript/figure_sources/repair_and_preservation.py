@@ -31,7 +31,7 @@ def read_source(path, digest):
 
 
 def table_inputs():
-    report = read_source(YEAR_SOURCE, "f2681e954ca5f29c5c3955ca87222894a7e53396be92ea292037277b9a7d6117")
+    report = read_source(YEAR_SOURCE, "c99d020649f94675b21d0904dafe7216149a06d0853acf338d1e12fd832b26ce")
     table = report.split(r"\label{report-year-reference-groups}", 1)[1].split(r"\end{longtable}", 1)[0]
     cells = {}
     for group, condition, correct, size in re.findall(
@@ -45,7 +45,7 @@ def table_inputs():
     ranges, = {sum(cells[g, c][1] for g in groups) for c in "OWS"}
     middle_rule, = {cells["Middle", c][1] for c in "OWS"}
 
-    directors = read_source(DIRECTOR_SOURCE, "1e3eba63d9d9af5470a2635ba1ccfb21ca2ff6283b5e6fb79adf25a70b289c88")
+    directors = read_source(DIRECTOR_SOURCE, "f6db25559bd3611a7ea5e4f971498d8d4ec4d1d8854ccd9104e57a5d7861f2de")
     # The first two columns are exact-name targets. The last two are surrogate controls.
     counts, = re.findall(r"^\s*DeepSeek-V4-Pro & (\d+)/(\d+) & (\d+)/(\d+) &", directors, re.MULTILINE)
     standard, n_standard, evidence, n_evidence = map(int, counts)

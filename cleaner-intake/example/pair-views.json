@@ -1,0 +1,79 @@
+{
+  "rows": "same",
+  "columns": "same",
+  "vary": [
+    "facility"
+  ],
+  "left": {
+    "condition": "original",
+    "kind": "original",
+    "cohort": "four clinics",
+    "cleaner": "demo",
+    "information": "whole table, no labels",
+    "key": "row_id",
+    "identity": [
+      "facility"
+    ],
+    "dirty": "dirty.csv",
+    "reference": "reference.csv",
+    "edits": "edits.json",
+    "diagnostics": {
+      "mask": {
+        "condition": "original",
+        "fingerprint": "7844992a5dd4dd699027ca63960b7eb8c2f8191c917d7234532be74137c49c00",
+        "cells": [
+          [
+            "b",
+            "facility"
+          ]
+        ]
+      },
+      "candidates": [
+        [
+          "a",
+          "facility",
+          [
+            "Clinic",
+            "Clerk"
+          ]
+        ]
+      ]
+    }
+  },
+  "right": {
+    "condition": "word",
+    "kind": "surrogate",
+    "cohort": "four clinics",
+    "cleaner": "demo",
+    "information": "whole table, no labels",
+    "key": "row_id",
+    "identity": [
+      "facility"
+    ],
+    "dirty": "word-dirty.csv",
+    "reference": "word-reference.csv",
+    "repaired": "word-repaired.csv",
+    "diagnostics": {
+      "mask": {
+        "condition": "word",
+        "fingerprint": "f48bfe4fc4e2bcfd1a96195dd9872b1e8550c205ce53dcbb03ddaf66b9e645e2",
+        "cells": [
+          [
+            "b",
+            "facility"
+          ]
+        ]
+      },
+      "candidates": [
+        [
+          "a",
+          "facility",
+          [
+            "Drift",
+            "Draft"
+          ]
+        ]
+      ]
+    }
+  }
+}

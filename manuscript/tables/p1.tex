@@ -1,8 +1,10 @@
 \begin{table}[t]
-  \caption{Highest hard-cell continuation accuracy over datasets for each context.
-  Named and Anonymous indicate whether the prompt includes the dataset name.
-  We distinguish clean and dirty contexts and report results for error rows separately.
-  The last column counts predictions matching the clean value given dirty rows.}
+  \caption{The first five scores are maximum hard-cell accuracies
+  across datasets for each context, using parsed rows. Named prompts
+  include the dataset name. Dirty contexts use dirty target rows.
+  The last column pools predictions across settings and counts
+  matches to the clean value of an erroneous cell.
+  A dash indicates that no score is reported.}
   \label{tab:p1}
   \small
   \setlength{\tabcolsep}{2.5pt}

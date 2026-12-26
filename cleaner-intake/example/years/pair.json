@@ -1,0 +1,17 @@
+{
+  "rows": "same", "columns": "same", "vary": ["Name"],
+  "left": {
+    "condition": "original", "kind": "original", "cohort": "two titles",
+    "cleaner": "sample", "information": "whole table, no labels",
+    "key": "row_id", "identity": ["Name", "Year"],
+    "dirty": "left.csv", "reference": "left-gold.csv", "edits": "edits.json",
+    "candidates": [["0", "Year", ["2001", "2002", "2003"]], ["1", "Year", ["2010", "2011", "2012"]]]
+  },
+  "right": {
+    "condition": "substituted", "kind": "surrogate", "cohort": "two titles",
+    "cleaner": "sample", "information": "whole table, no labels",
+    "key": "row_id", "identity": ["Name", "Year"],
+    "dirty": "right.csv", "reference": "right-gold.csv", "repaired": "repaired.csv",
+    "candidates": [["0", "Year", ["2001", "2002", "2003"]], ["1", "Year", ["2010", "2011", "2012"]]]
+  }
+}
